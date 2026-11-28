@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1237" width="600" height="1237" role="img" aria-labelledby="t d">
+<title id="t">How Google picks a canonical URL</title>
+<desc id="d">How Google picks a canonical URL. The canonical tag is one vote among roughly 40 signals. Step 1, Detect duplicates: Google removes the navigation and footer, reduces the remaining “centerpiece” to a checksum and compares checksums. Pages with matching content form one cluster, whatever their URLs or tags say. Step 2, Weigh the signals: Over 20 signals in 2020, around 40 in 2024. Weights are learned by machine learning, not set by hand. When signals conflict, the system falls back on lesser ones. Signals and how Google describes them: Redirects: strong (Google documentation); rel=&quot;canonical&quot; annotation: strong (Google documentation); Sitemap inclusion: weak (Google documentation); HTTPS over HTTP: preferred (Google documentation); Internal and external links, hreflang: preference (John Mueller, 2018); noindex, robots.txt disallow: not clear (John Mueller, 2018). Step 3, choose the canonical. Canonical URL: crawled most regularly, usually the url shown in results, main source to evaluate content and quality. Duplicates: crawled less frequently, usually not shown as separate results, signals are consolidated with the canonical. A declared canonical is “a hint, not a rule”. Canonicalization is independent of ranking.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ta{fill:#77e3c4;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.num{fill:#0e192a;font:700 16px Arial,Helvetica,sans-serif}
+.pill{fill:#77e3c4}
+.pill-g{fill:#26374b}
+.pt{fill:#0e192a;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.ptg{fill:#ecf2fa;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.dot{fill:#77e3c4}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="46.0" class="title-m" text-anchor="start">How Google picks a canonical URL</text>
+<text x="24.0" y="76.0" class="sub-m" text-anchor="start">The canonical tag is one vote among roughly 40 signals.</text>
+<rect x="24.0" y="112.0" width="552.0" height="162.0" rx="12" class="panel"/>
+<circle cx="60" cy="142" r="16" class="dot"/>
+<text x="60.0" y="148.0" class="num" text-anchor="middle">1</text>
+<text x="90.0" y="148.0" class="t" text-anchor="start">Detect duplicates</text>
+<text x="90.0" y="176.0" class="mw" text-anchor="start">Google removes the navigation and footer, reduces the remaining</text>
+<text x="90.0" y="197.0" class="mw" text-anchor="start">“centerpiece” to a checksum and compares checksums.</text>
+<text x="90.0" y="226.0" class="mw" text-anchor="start">Pages with matching content form one cluster, whatever their URLs</text>
+<text x="90.0" y="247.0" class="mw" text-anchor="start">or tags say.</text>
+<line x1="300.0" y1="278.0" x2="300.0" y2="296.0" class="arrow"/>
+<path d="M293.0,294.0 L307.0,294.0 L300.0,304.0 Z" class="arrowhead"/>
+<rect x="24.0" y="310.0" width="552.0" height="465.0" rx="12" class="panel"/>
+<circle cx="60" cy="340" r="16" class="dot"/>
+<text x="60.0" y="346.0" class="num" text-anchor="middle">2</text>
+<text x="90.0" y="346.0" class="t" text-anchor="start">Weigh the signals</text>
+<text x="90.0" y="374.0" class="mw" text-anchor="start">Over 20 signals in 2020, around 40 in 2024. Weights are learned by</text>
+<text x="90.0" y="395.0" class="mw" text-anchor="start">machine learning, not set by hand. When signals conflict, the system</text>
+<text x="90.0" y="416.0" class="mw" text-anchor="start">falls back on lesser ones.</text>
+<line x1="44.0" y1="445.0" x2="556.0" y2="445.0" class="grid"/>
+<text x="44.0" y="467.0" class="ts" text-anchor="start">Redirects</text>
+<rect x="44.0" y="474.0" width="69.3" height="22" rx="11" class="pill"/>
+<text x="78.7" y="489.0" class="pt" text-anchor="middle">STRONG</text>
+<text x="123.3" y="490.0" class="note" text-anchor="start">Google documentation</text>
+<line x1="44.0" y1="497.0" x2="556.0" y2="497.0" class="grid"/>
+<text x="44.0" y="519.0" class="ts" text-anchor="start">rel="canonical" annotation</text>
+<rect x="44.0" y="526.0" width="69.3" height="22" rx="11" class="pill"/>
+<text x="78.7" y="541.0" class="pt" text-anchor="middle">STRONG</text>
+<text x="123.3" y="542.0" class="note" text-anchor="start">Google documentation</text>
+<line x1="44.0" y1="549.0" x2="556.0" y2="549.0" class="grid"/>
+<text x="44.0" y="571.0" class="ts" text-anchor="start">Sitemap inclusion</text>
+<rect x="44.0" y="578.0" width="54.7" height="22" rx="11" class="pill-g"/>
+<text x="71.3" y="593.0" class="ptg" text-anchor="middle">WEAK</text>
+<text x="108.7" y="594.0" class="note" text-anchor="start">Google documentation</text>
+<line x1="44.0" y1="601.0" x2="556.0" y2="601.0" class="grid"/>
+<text x="44.0" y="623.0" class="ts" text-anchor="start">HTTPS over HTTP</text>
+<rect x="44.0" y="630.0" width="92.0" height="22" rx="11" class="pill-g"/>
+<text x="90.0" y="645.0" class="ptg" text-anchor="middle">PREFERRED</text>
+<text x="146.0" y="646.0" class="note" text-anchor="start">Google documentation</text>
+<line x1="44.0" y1="653.0" x2="556.0" y2="653.0" class="grid"/>
+<text x="44.0" y="675.0" class="ts" text-anchor="start">Internal and external links, hreflang</text>
+<rect x="44.0" y="682.0" width="100.0" height="22" rx="11" class="pill-g"/>
+<text x="94.0" y="697.0" class="ptg" text-anchor="middle">PREFERENCE</text>
+<text x="154.0" y="698.0" class="note" text-anchor="start">John Mueller, 2018</text>
+<line x1="44.0" y1="705.0" x2="556.0" y2="705.0" class="grid"/>
+<text x="44.0" y="727.0" class="ts" text-anchor="start">noindex, robots.txt disallow</text>
+<rect x="44.0" y="734.0" width="88.0" height="22" rx="11" class="pill-g"/>
+<text x="88.0" y="749.0" class="ptg" text-anchor="middle">NOT CLEAR</text>
+<text x="142.0" y="750.0" class="note" text-anchor="start">John Mueller, 2018</text>
+<line x1="300.0" y1="779.0" x2="300.0" y2="797.0" class="arrow"/>
+<path d="M293.0,795.0 L307.0,795.0 L300.0,805.0 Z" class="arrowhead"/>
+<text x="24.0" y="825.0" class="h" text-anchor="start">3  CHOOSE THE CANONICAL</text>
+<rect x="24.0" y="839.0" width="552.0" height="128.0" rx="12" class="panel-a"/>
+<text x="42.0" y="869.0" class="ta" text-anchor="start">Canonical URL</text>
+<text x="42.0" y="897.0" class="mw" text-anchor="start">• Crawled most regularly</text>
+<text x="42.0" y="921.0" class="mw" text-anchor="start">• Usually the URL shown in results</text>
+<text x="42.0" y="945.0" class="mw" text-anchor="start">• Main source to evaluate content and quality</text>
+<rect x="24.0" y="979.0" width="552.0" height="128.0" rx="12" class="panel"/>
+<text x="42.0" y="1009.0" class="t" text-anchor="start">Duplicates</text>
+<text x="42.0" y="1037.0" class="mw" text-anchor="start">• Crawled less frequently</text>
+<text x="42.0" y="1061.0" class="mw" text-anchor="start">• Usually not shown as separate results</text>
+<text x="42.0" y="1085.0" class="mw" text-anchor="start">• Signals are consolidated with the canonical</text>
+<text x="24.0" y="1137.0" class="vg" text-anchor="start">A declared canonical is “a hint, not a rule”. Canonicalization is independent</text>
+<text x="24.0" y="1158.0" class="vg" text-anchor="start">of ranking.</text>
+<text x="24.0" y="1187.0" class="note" text-anchor="start">Sources: Google Search Central documentation; Gary Illyes (2020), Allan Scott (2024) and</text>
+<text x="24.0" y="1205.0" class="note" text-anchor="start">John Mueller (2018).</text>
+</svg>

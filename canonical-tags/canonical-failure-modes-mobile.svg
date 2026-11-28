@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 813" width="600" height="813" role="img" aria-labelledby="t d">
+<title id="t">Two ways a canonical tag fails</title>
+<desc id="d">Two-by-two diagram. A canonical is a vote. A mistake costs little when Google discounts it, and most when Google believes it. The tag is right and google follows the tag: Working as intended. Duplicates fold into the URL the site chose, and their signals are consolidated there. The tag is right and google discounts the tag: Outvoted. Redirects, sitemaps, internal links or HTTPS point elsewhere. Google picks another duplicate. Usually a URL-choice and reporting problem. The tag is wrong and google follows the tag: Believed (most costly). A plausible template rule: pagination to page one, every page to an old domain, a category to one article. Pages fold into a URL that does not replace them and drop out of search. The tag is wrong and google discounts the tag: Discounted. Malformed or contradicted: a tag in the body, a relative URL, two different canonicals. Other signals decide, so the outcome depends on them. Framework by the author. Based on Google Search Central documentation and statements by Allan Scott (2024) and John Mueller (2018, 2020).</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ta{fill:#77e3c4;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.num{fill:#0e192a;font:700 16px Arial,Helvetica,sans-serif}
+.pill{fill:#77e3c4}
+.pill-g{fill:#26374b}
+.pt{fill:#0e192a;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.ptg{fill:#ecf2fa;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.dot{fill:#77e3c4}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="46.0" class="title-m" text-anchor="start">Two ways a canonical tag fails</text>
+<text x="24.0" y="76.0" class="sub-m" text-anchor="start">A canonical is a vote. A mistake costs little when Google discounts it, and</text>
+<text x="24.0" y="98.0" class="sub-m" text-anchor="start">most when Google believes it.</text>
+<rect x="24.0" y="136.0" width="552.0" height="138.0" rx="12" class="panel"/>
+<text x="42.0" y="162.0" class="h" text-anchor="start">THE TAG IS RIGHT · FOLLOWS THE TAG</text>
+<text x="42.0" y="190.0" class="t" text-anchor="start">Working as intended</text>
+<text x="42.0" y="216.0" class="mw" text-anchor="start">Duplicates fold into the URL the site chose, and their signals are consolidated</text>
+<text x="42.0" y="237.0" class="mw" text-anchor="start">there.</text>
+<rect x="24.0" y="286.0" width="552.0" height="138.0" rx="12" class="panel"/>
+<text x="42.0" y="312.0" class="h" text-anchor="start">THE TAG IS RIGHT · DISCOUNTS THE TAG</text>
+<text x="42.0" y="340.0" class="t" text-anchor="start">Outvoted</text>
+<text x="42.0" y="366.0" class="mw" text-anchor="start">Redirects, sitemaps, internal links or HTTPS point elsewhere. Google picks</text>
+<text x="42.0" y="387.0" class="mw" text-anchor="start">another duplicate. Usually a URL-choice and reporting problem.</text>
+<rect x="24.0" y="436.0" width="552.0" height="138.0" rx="12" class="panel"/>
+<text x="42.0" y="462.0" class="h" text-anchor="start">THE TAG IS WRONG · DISCOUNTS THE TAG</text>
+<text x="42.0" y="490.0" class="t" text-anchor="start">Discounted</text>
+<text x="42.0" y="516.0" class="mw" text-anchor="start">Malformed or contradicted: a tag in the body, a relative URL, two different</text>
+<text x="42.0" y="537.0" class="mw" text-anchor="start">canonicals. Other signals decide, so the outcome depends on them.</text>
+<rect x="24.0" y="586.0" width="552.0" height="159.0" rx="12" class="panel-a"/>
+<text x="42.0" y="612.0" class="h" text-anchor="start">THE TAG IS WRONG · FOLLOWS THE TAG</text>
+<text x="42.0" y="640.0" class="ta" text-anchor="start">Believed</text>
+<rect x="128.1" y="623.0" width="103.5" height="22" rx="11" class="pill"/>
+<text x="179.8" y="638.0" class="pt" text-anchor="middle">MOST COSTLY</text>
+<text x="42.0" y="666.0" class="mw" text-anchor="start">A plausible template rule: pagination to page one, every page to an old</text>
+<text x="42.0" y="687.0" class="mw" text-anchor="start">domain, a category to one article. Pages fold into a URL that does not replace</text>
+<text x="42.0" y="708.0" class="mw" text-anchor="start">them and drop out of search.</text>
+<text x="24.0" y="763.0" class="note" text-anchor="start">Framework by the author. Based on Google Search Central documentation and statements by</text>
+<text x="24.0" y="781.0" class="note" text-anchor="start">Allan Scott (2024) and John Mueller (2018, 2020).</text>
+</svg>

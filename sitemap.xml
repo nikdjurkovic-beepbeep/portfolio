@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://nikolaseo.com/seo-myths/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://nikolaseo.com/crawl-budget/</loc>
@@ -62,11 +62,11 @@
   </url>
   <url>
     <loc>https://nikolaseo.com/seo-migrations/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://nikolaseo.com/crawlability-vs-indexability/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://nikolaseo.com/internal-linking/</loc>
@@ -74,6 +74,10 @@
   </url>
   <url>
     <loc>https://nikolaseo.com/hreflang/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://nikolaseo.com/canonical-tags/</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
 </urlset>

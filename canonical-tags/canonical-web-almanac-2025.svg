@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" width="1000" height="680" role="img" aria-labelledby="t d">
+<title id="t">Canonical tags on the web in 2025</title>
+<desc id="d">Bar chart. Share of pages in the HTTP Archive Web Almanac 2025 (July 2025 crawl). Pages with a canonical tag: 68% of desktop pages and 67% of mobile pages; Canonical points to another URL: 7% of desktop pages and 9% of mobile pages; Rendering changed the canonical: 2.71% of desktop pages and 3.02% of mobile pages; Declared canonicals mismatch: 0.72% of desktop pages and 0.71% of mobile pages. The two panels use different scales. Source: Chulwuma, Green and Brannon, SEO chapter, Web Almanac 2025, HTTP Archive.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ta{fill:#77e3c4;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.num{fill:#0e192a;font:700 16px Arial,Helvetica,sans-serif}
+.pill{fill:#77e3c4}
+.pill-g{fill:#26374b}
+.pt{fill:#0e192a;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.ptg{fill:#ecf2fa;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.5px}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.dot{fill:#77e3c4}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="40.0" y="50.0" class="title" text-anchor="start">Canonical tags on the web in 2025</text>
+<text x="40.0" y="80.0" class="sub" text-anchor="start">Share of pages in the HTTP Archive Web Almanac 2025 (July 2025 crawl).</text>
+<rect x="40" y="112" width="14" height="14" rx="3" class="bar"/>
+<text x="62.0" y="124.0" class="m" text-anchor="start">Desktop</text>
+<rect x="140" y="112" width="14" height="14" rx="3" class="bar-g"/>
+<text x="162.0" y="124.0" class="m" text-anchor="start">Mobile</text>
+<rect x="40.0" y="146.0" width="920.0" height="230.0" rx="12" class="panel"/>
+<text x="60.0" y="176.0" class="h" text-anchor="start">HOW PAGES DECLARE CANONICALS (SCALE 0–100%)</text>
+<line x1="350.0" y1="198.0" x2="350.0" y2="346.0" class="grid"/>
+<text x="350.0" y="364.0" class="tick" text-anchor="middle">0%</text>
+<line x1="480.0" y1="198.0" x2="480.0" y2="346.0" class="grid"/>
+<text x="480.0" y="364.0" class="tick" text-anchor="middle">25%</text>
+<line x1="610.0" y1="198.0" x2="610.0" y2="346.0" class="grid"/>
+<text x="610.0" y="364.0" class="tick" text-anchor="middle">50%</text>
+<line x1="740.0" y1="198.0" x2="740.0" y2="346.0" class="grid"/>
+<text x="740.0" y="364.0" class="tick" text-anchor="middle">75%</text>
+<line x1="870.0" y1="198.0" x2="870.0" y2="346.0" class="grid"/>
+<text x="870.0" y="364.0" class="tick" text-anchor="middle">100%</text>
+<text x="60.0" y="224.0" class="ts" text-anchor="start">Pages with a canonical tag</text>
+<rect x="350.0" y="198.0" width="353.6" height="22" rx="3" class="bar"/>
+<text x="711.6" y="214.0" class="va" text-anchor="start">68%</text>
+<rect x="350.0" y="226.0" width="348.4" height="22" rx="3" class="bar-g"/>
+<text x="706.4" y="242.0" class="vg" text-anchor="start">67%</text>
+<text x="60.0" y="302.0" class="ts" text-anchor="start">Canonical points to another URL</text>
+<rect x="350.0" y="276.0" width="36.4" height="22" rx="3" class="bar"/>
+<text x="394.4" y="292.0" class="va" text-anchor="start">7%</text>
+<rect x="350.0" y="304.0" width="46.8" height="22" rx="3" class="bar-g"/>
+<text x="404.8" y="320.0" class="vg" text-anchor="start">9%</text>
+<rect x="40.0" y="390.0" width="920.0" height="230.0" rx="12" class="panel"/>
+<text x="60.0" y="420.0" class="h" text-anchor="start">HOW OFTEN DECLARATIONS CONFLICT (SCALE 0–4%)</text>
+<line x1="350.0" y1="442.0" x2="350.0" y2="590.0" class="grid"/>
+<text x="350.0" y="608.0" class="tick" text-anchor="middle">0%</text>
+<line x1="480.0" y1="442.0" x2="480.0" y2="590.0" class="grid"/>
+<text x="480.0" y="608.0" class="tick" text-anchor="middle">1%</text>
+<line x1="610.0" y1="442.0" x2="610.0" y2="590.0" class="grid"/>
+<text x="610.0" y="608.0" class="tick" text-anchor="middle">2%</text>
+<line x1="740.0" y1="442.0" x2="740.0" y2="590.0" class="grid"/>
+<text x="740.0" y="608.0" class="tick" text-anchor="middle">3%</text>
+<line x1="870.0" y1="442.0" x2="870.0" y2="590.0" class="grid"/>
+<text x="870.0" y="608.0" class="tick" text-anchor="middle">4%</text>
+<text x="60.0" y="468.0" class="ts" text-anchor="start">Rendering changed the canonical</text>
+<rect x="350.0" y="442.0" width="352.3" height="22" rx="3" class="bar"/>
+<text x="710.3" y="458.0" class="va" text-anchor="start">2.71%</text>
+<rect x="350.0" y="470.0" width="392.6" height="22" rx="3" class="bar-g"/>
+<text x="750.6" y="486.0" class="vg" text-anchor="start">3.02%</text>
+<text x="60.0" y="546.0" class="ts" text-anchor="start">Declared canonicals mismatch</text>
+<rect x="350.0" y="520.0" width="93.6" height="22" rx="3" class="bar"/>
+<text x="451.6" y="536.0" class="va" text-anchor="start">0.72%</text>
+<rect x="350.0" y="548.0" width="92.3" height="22" rx="3" class="bar-g"/>
+<text x="450.3" y="564.0" class="vg" text-anchor="start">0.71%</text>
+<text x="40.0" y="648.0" class="note" text-anchor="start">The two panels use different scales. Source: Chulwuma, Green and Brannon, SEO chapter, Web Almanac 2025, HTTP Archive.</text>
+</svg>
