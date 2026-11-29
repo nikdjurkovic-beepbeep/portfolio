@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 583" width="1000" height="583" role="img" aria-labelledby="t d">
+<title id="t">Rankings and AI retrieval on two platforms</title>
+<desc id="d">Two bar charts. Left, Google AI Overviews (Surfer): of AI Overview citations that rank in Google’s top 10 for the main query or a generated fan-out query, 51.2% rank for the main query and at least one fan-out query, 29.2% for fan-out queries only and 19.6% for the main query only; 67.82% of all cited pages ranked in the top 10 for neither. Right, ChatGPT (Ahrefs): of the URLs returned by ChatGPT’s searches, 6.82% appear in Google’s top 10 for the same fan-out query, 9.85% in the top 20, 16.61% anywhere in Google’s results and 83.39% not in Google’s results at all. Different samples and methods.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="40.0" y="50.0" class="title" text-anchor="start">Rankings and AI retrieval on two platforms</text>
+<text x="40.0" y="80.0" class="sub" text-anchor="start">Among AI Overview citations that rank, most rank for sub-questions. ChatGPT’s search results mostly do not appear in</text>
+<text x="40.0" y="102.0" class="sub" text-anchor="start">Google for the same searches.</text>
+<rect x="40.0" y="132.0" width="448.0" height="395.0" rx="12" class="panel"/>
+<rect x="512.0" y="132.0" width="448.0" height="395.0" rx="12" class="panel"/>
+<text x="60.0" y="164.0" class="h" text-anchor="start">GOOGLE AI OVERVIEWS · SURFER</text>
+<text x="60.0" y="190.0" class="mw" text-anchor="start">AI Overview citations that rank in Google’s top 10 for the</text>
+<text x="60.0" y="211.0" class="mw" text-anchor="start">main query or a generated fan-out query: what they rank for.</text>
+<text x="60.0" y="243.0" class="ts" text-anchor="start">Main query and at least one fan-out query</text>
+<rect x="60.0" y="253.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="60.0" y="253.0" width="173.1" height="18.0" rx="4" class="bar"/>
+<text x="408.0" y="267.0" class="va" text-anchor="start">51.2%</text>
+<text x="60.0" y="307.0" class="ts" text-anchor="start">Fan-out queries only</text>
+<rect x="60.0" y="317.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="60.0" y="317.0" width="98.7" height="18.0" rx="4" class="bar"/>
+<text x="408.0" y="331.0" class="va" text-anchor="start">29.2%</text>
+<text x="60.0" y="371.0" class="ts" text-anchor="start">Main query only</text>
+<rect x="60.0" y="381.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="60.0" y="381.0" width="66.2" height="18.0" rx="4" class="bar-g"/>
+<text x="408.0" y="395.0" class="vg" text-anchor="start">19.6%</text>
+<text x="60.0" y="427.0" class="note" text-anchor="start">67.82% of all cited pages ranked in the top 10 for neither. 10,000</text>
+<text x="60.0" y="445.0" class="note" text-anchor="start">keywords; 33,000 fan-out queries generated with Gemini.</text>
+<text x="532.0" y="164.0" class="h" text-anchor="start">CHATGPT · AHREFS</text>
+<text x="532.0" y="190.0" class="mw" text-anchor="start">URLs returned by ChatGPT’s searches, checked against</text>
+<text x="532.0" y="211.0" class="mw" text-anchor="start">Google’s results for the same fan-out query.</text>
+<text x="532.0" y="243.0" class="ts" text-anchor="start">In Google’s top 10</text>
+<rect x="532.0" y="253.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="532.0" y="253.0" width="23.1" height="18.0" rx="4" class="bar"/>
+<text x="880.0" y="267.0" class="va" text-anchor="start">6.82%</text>
+<text x="532.0" y="307.0" class="ts" text-anchor="start">In Google’s top 20</text>
+<rect x="532.0" y="317.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="532.0" y="317.0" width="33.3" height="18.0" rx="4" class="bar"/>
+<text x="880.0" y="331.0" class="va" text-anchor="start">9.85%</text>
+<text x="532.0" y="371.0" class="ts" text-anchor="start">Anywhere in Google’s results</text>
+<rect x="532.0" y="381.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="532.0" y="381.0" width="56.1" height="18.0" rx="4" class="bar"/>
+<text x="880.0" y="395.0" class="va" text-anchor="start">16.61%</text>
+<text x="532.0" y="435.0" class="ts" text-anchor="start">Not in Google’s results</text>
+<rect x="532.0" y="445.0" width="338.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="532.0" y="445.0" width="281.9" height="18.0" rx="4" class="bar-g"/>
+<text x="880.0" y="459.0" class="vg" text-anchor="start">83.39%</text>
+<text x="532.0" y="491.0" class="note" text-anchor="start">Cumulative: top 10 is part of top 20. Fan-out queries captured with</text>
+<text x="532.0" y="509.0" class="note" text-anchor="start">Ahrefs Brand Radar, 2025.</text>
+<text x="40.0" y="557.0" class="note" text-anchor="start">Sources: Suski, Surfer, 2026 (correlational; Surfer sells fan-out tools); Ong, Ahrefs, 2025. Different samples and methods.</text>
+</svg>

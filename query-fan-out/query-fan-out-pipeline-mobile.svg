@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1123" width="600" height="1123" role="img" aria-labelledby="t d">
+<title id="t">How query fan-out works</title>
+<desc id="d">Flow diagram: how query fan-out works. Step 1, the question: a person asks “how to fix a lawn that’s full of weeds”. Step 2, decide: the model decides whether a search would improve the answer; on the same 1,000 prompts, GPT-5.3-chat searched for 14% and Claude Sonnet 4.6 for 83%. Step 3, fan out: the model writes related sub-queries, in Google’s example “best herbicides for lawns”, “remove weeds without chemicals” and “how to prevent weeds in lawn”. Step 4, retrieve: each sub-query runs as a search and returns a short ranked list; Google grounds Gemini with FastSearch, which retrieves fewer documents than Search and is built on ranking signals. Step 5, pool and select: results from all searches are pooled and passages chosen. Step 6, answer: one answer with citations; most retrieved pages are never cited, and ChatGPT cited 13.3% of the search results it retrieved in the Max Planck study.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="46.0" class="title-m" text-anchor="start">How query fan-out works</text>
+<text x="24.0" y="76.0" class="sub-m" text-anchor="start">One question becomes several searches. Example queries from Google’s</text>
+<text x="24.0" y="98.0" class="sub-m" text-anchor="start">guide to generative AI features.</text>
+<rect x="24.0" y="132.0" width="552.0" height="110.0" rx="12" class="panel-a"/>
+<text x="42.0" y="162.0" class="h" text-anchor="start">1 · THE QUESTION</text>
+<text x="42.0" y="188.0" class="mw" text-anchor="start">A person asks one question.</text>
+<text x="42.0" y="214.0" class="q" text-anchor="start">“how to fix a lawn that’s full of weeds”</text>
+<path d="M300.0,246.0 L300.0,263.0" class="arrow"/>
+<path d="M300.0,272.0 L306.0,261.0 L294.0,261.0 Z" class="arrowhead"/>
+<rect x="24.0" y="276.0" width="552.0" height="121.0" rx="12" class="panel"/>
+<text x="42.0" y="306.0" class="h" text-anchor="start">2 · DECIDE</text>
+<text x="42.0" y="332.0" class="mw" text-anchor="start">The model decides whether a search would improve the answer. Systems</text>
+<text x="42.0" y="353.0" class="mw" text-anchor="start">differ: on the same 1,000 prompts, GPT-5.3-chat searched for 14% and</text>
+<text x="42.0" y="374.0" class="mw" text-anchor="start">Claude Sonnet 4.6 for 83%.</text>
+<path d="M300.0,401.0 L300.0,418.0" class="arrow"/>
+<path d="M300.0,427.0 L306.0,416.0 L294.0,416.0 Z" class="arrowhead"/>
+<rect x="24.0" y="431.0" width="552.0" height="100.0" rx="12" class="panel"/>
+<text x="42.0" y="461.0" class="h" text-anchor="start">3 · FAN OUT</text>
+<text x="42.0" y="487.0" class="mw" text-anchor="start">The model writes related sub-queries that cover different parts of the</text>
+<text x="42.0" y="508.0" class="mw" text-anchor="start">question.</text>
+<path d="M300.0,535.0 L120.9,559.8" class="arrow-a"/>
+<path d="M112.0,561.0 L123.7,565.4 L122.1,553.5 Z" class="arrowhead-a"/>
+<rect x="24.0" y="565.0" width="176.0" height="64.0" rx="10" class="chip"/>
+<text x="112.0" y="591.0" class="q" text-anchor="middle">“best herbicides for</text>
+<text x="112.0" y="611.0" class="q" text-anchor="middle">lawns”</text>
+<path d="M300.0,535.0 L300.0,552.0" class="arrow-a"/>
+<path d="M300.0,561.0 L306.0,550.0 L294.0,550.0 Z" class="arrowhead-a"/>
+<rect x="212.0" y="565.0" width="176.0" height="64.0" rx="10" class="chip"/>
+<text x="300.0" y="591.0" class="q" text-anchor="middle">“remove weeds</text>
+<text x="300.0" y="611.0" class="q" text-anchor="middle">without chemicals”</text>
+<path d="M300.0,535.0 L479.1,559.8" class="arrow-a"/>
+<path d="M488.0,561.0 L477.9,553.5 L476.3,565.4 Z" class="arrowhead-a"/>
+<rect x="400.0" y="565.0" width="176.0" height="64.0" rx="10" class="chip"/>
+<text x="488.0" y="591.0" class="q" text-anchor="middle">“how to prevent</text>
+<text x="488.0" y="611.0" class="q" text-anchor="middle">weeds in lawn”</text>
+<path d="M112.0,633.0 L112.0,650.0" class="arrow"/>
+<path d="M112.0,659.0 L118.0,648.0 L106.0,648.0 Z" class="arrowhead"/>
+<path d="M300.0,633.0 L300.0,650.0" class="arrow"/>
+<path d="M300.0,659.0 L306.0,648.0 L294.0,648.0 Z" class="arrowhead"/>
+<path d="M488.0,633.0 L488.0,650.0" class="arrow"/>
+<path d="M488.0,659.0 L494.0,648.0 L482.0,648.0 Z" class="arrowhead"/>
+<rect x="24.0" y="663.0" width="552.0" height="121.0" rx="12" class="panel"/>
+<text x="42.0" y="693.0" class="h" text-anchor="start">4 · RETRIEVE</text>
+<text x="42.0" y="719.0" class="mw" text-anchor="start">Each sub-query runs as a search and returns a short ranked list. Google</text>
+<text x="42.0" y="740.0" class="mw" text-anchor="start">grounds Gemini with FastSearch: fewer documents than Search, built on</text>
+<text x="42.0" y="761.0" class="mw" text-anchor="start">ranking signals.</text>
+<path d="M300.0,788.0 L300.0,805.0" class="arrow"/>
+<path d="M300.0,814.0 L306.0,803.0 L294.0,803.0 Z" class="arrowhead"/>
+<rect x="24.0" y="818.0" width="552.0" height="79.0" rx="12" class="panel"/>
+<text x="42.0" y="848.0" class="h" text-anchor="start">5 · POOL AND SELECT</text>
+<text x="42.0" y="874.0" class="mw" text-anchor="start">Results from all searches are pooled and passages chosen.</text>
+<path d="M300.0,901.0 L300.0,918.0" class="arrow"/>
+<path d="M300.0,927.0 L306.0,916.0 L294.0,916.0 Z" class="arrowhead"/>
+<rect x="24.0" y="931.0" width="552.0" height="100.0" rx="12" class="panel-a"/>
+<text x="42.0" y="961.0" class="h" text-anchor="start">6 · ANSWER</text>
+<text x="42.0" y="987.0" class="mw" text-anchor="start">One answer with citations. Most retrieved pages are never cited: ChatGPT</text>
+<text x="42.0" y="1008.0" class="mw" text-anchor="start">cited 13.3% of the search results it retrieved.</text>
+<text x="24.0" y="1061.0" class="note" text-anchor="start">Sources: Google, Optimizing your website for generative AI features; Gemini API grounding</text>
+<text x="24.0" y="1079.0" class="note" text-anchor="start">docs; remedies opinion, US v. Google (via Search Engine Roundtable); Amani et al., Max</text>
+<text x="24.0" y="1097.0" class="note" text-anchor="start">Planck Institute for Software Systems, 2026.</text>
+</svg>

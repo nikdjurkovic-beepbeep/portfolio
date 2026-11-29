@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1178" width="600" height="1178" role="img" aria-labelledby="t d">
+<title id="t">Fan-out queries per prompt</title>
+<desc id="d">Horizontal bar chart of average fan-out queries per prompt. Gemini 3 (Seer, Gemini API, search forced on, Nov 2025): 10.7; Grok (Peec AI, April 2026): 6.8; Gemini 2.5 (Seer, baseline reported Nov 2025): 6.01; Grok (Max Planck study, donated chat histories): 4.55; ChatGPT (Max Planck study, donated chat histories): 3.07; DeepSeek (Max Planck study, donated chat histories): 2.63; ChatGPT (Peec AI, April 2026): 2.1; Claude (Max Planck study, donated chat histories): 1.80; ChatGPT (Ahrefs, 2025): 1.78; ChatGPT GPT-5.6 Luna (Ahrefs, Aug–Sep 2026, per response that searched): about 1.6; Perplexity (Peec AI, April 2026): 1.4. Google Gemini bars are highlighted. Methods differ, so the bars show a range, not a like-for-like ranking; Ahrefs’ GPT-5.6 figure counts only the 14.4% of responses that searched.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="46.0" class="title-m" text-anchor="start">Fan-out queries per prompt</text>
+<text x="24.0" y="76.0" class="sub-m" text-anchor="start">Average number of searches an AI system ran per prompt, as reported by six</text>
+<text x="24.0" y="98.0" class="sub-m" text-anchor="start">studies.</text>
+<rect x="24.0" y="118.0" width="14.0" height="14.0" rx="3" class="bar"/>
+<text x="46.0" y="130.0" class="m" text-anchor="start">Google Gemini</text>
+<rect x="174.0" y="118.0" width="14.0" height="14.0" rx="3" class="bar-g"/>
+<text x="196.0" y="130.0" class="m" text-anchor="start">Other AI assistants</text>
+<rect x="24.0" y="154.0" width="552.0" height="894.0" rx="12" class="panel"/>
+<line x1="42.0" y1="172.0" x2="42.0" y2="1014.0" class="base"/>
+<text x="42.0" y="194.0" class="ts" text-anchor="start">Gemini 3</text>
+<text x="42.0" y="212.0" class="note" text-anchor="start">Seer · Gemini API, search forced on · Nov 2025</text>
+<rect x="42.0" y="222.0" width="415.5" height="18.0" rx="4" class="bar"/>
+<text x="465.5" y="236.0" class="va" text-anchor="start">10.7</text>
+<text x="42.0" y="270.0" class="ts" text-anchor="start">Grok</text>
+<text x="42.0" y="288.0" class="note" text-anchor="start">Peec AI · April 2026</text>
+<rect x="42.0" y="298.0" width="264.1" height="18.0" rx="4" class="bar-g"/>
+<text x="314.1" y="312.0" class="vg" text-anchor="start">6.8</text>
+<text x="42.0" y="346.0" class="ts" text-anchor="start">Gemini 2.5</text>
+<text x="42.0" y="364.0" class="note" text-anchor="start">Seer · baseline reported Nov 2025</text>
+<rect x="42.0" y="374.0" width="233.4" height="18.0" rx="4" class="bar"/>
+<text x="283.4" y="388.0" class="va" text-anchor="start">6.01</text>
+<text x="42.0" y="422.0" class="ts" text-anchor="start">Grok</text>
+<text x="42.0" y="440.0" class="note" text-anchor="start">Max Planck study · donated chat histories</text>
+<rect x="42.0" y="450.0" width="176.7" height="18.0" rx="4" class="bar-g"/>
+<text x="226.7" y="464.0" class="vg" text-anchor="start">4.55</text>
+<text x="42.0" y="498.0" class="ts" text-anchor="start">ChatGPT</text>
+<text x="42.0" y="516.0" class="note" text-anchor="start">Max Planck study · donated chat histories</text>
+<rect x="42.0" y="526.0" width="119.2" height="18.0" rx="4" class="bar-g"/>
+<text x="169.2" y="540.0" class="vg" text-anchor="start">3.07</text>
+<text x="42.0" y="574.0" class="ts" text-anchor="start">DeepSeek</text>
+<text x="42.0" y="592.0" class="note" text-anchor="start">Max Planck study · donated chat histories</text>
+<rect x="42.0" y="602.0" width="102.1" height="18.0" rx="4" class="bar-g"/>
+<text x="152.1" y="616.0" class="vg" text-anchor="start">2.63</text>
+<text x="42.0" y="650.0" class="ts" text-anchor="start">ChatGPT</text>
+<text x="42.0" y="668.0" class="note" text-anchor="start">Peec AI · April 2026</text>
+<rect x="42.0" y="678.0" width="81.5" height="18.0" rx="4" class="bar-g"/>
+<text x="131.6" y="692.0" class="vg" text-anchor="start">2.1</text>
+<text x="42.0" y="726.0" class="ts" text-anchor="start">Claude</text>
+<text x="42.0" y="744.0" class="note" text-anchor="start">Max Planck study · donated chat histories</text>
+<rect x="42.0" y="754.0" width="69.9" height="18.0" rx="4" class="bar-g"/>
+<text x="119.9" y="768.0" class="vg" text-anchor="start">1.80</text>
+<text x="42.0" y="802.0" class="ts" text-anchor="start">ChatGPT</text>
+<text x="42.0" y="820.0" class="note" text-anchor="start">Ahrefs · 2025</text>
+<rect x="42.0" y="830.0" width="69.1" height="18.0" rx="4" class="bar-g"/>
+<text x="119.1" y="844.0" class="vg" text-anchor="start">1.78</text>
+<text x="42.0" y="878.0" class="ts" text-anchor="start">ChatGPT GPT-5.6 Luna</text>
+<text x="42.0" y="896.0" class="note" text-anchor="start">Ahrefs · Aug–Sep 2026 · per response that searched</text>
+<rect x="42.0" y="906.0" width="62.1" height="18.0" rx="4" class="bar-g"/>
+<text x="112.1" y="920.0" class="vg" text-anchor="start">≈1.6</text>
+<text x="42.0" y="954.0" class="ts" text-anchor="start">Perplexity</text>
+<text x="42.0" y="972.0" class="note" text-anchor="start">Peec AI · April 2026</text>
+<rect x="42.0" y="982.0" width="54.4" height="18.0" rx="4" class="bar-g"/>
+<text x="104.4" y="996.0" class="vg" text-anchor="start">1.4</text>
+<text x="42.0" y="1032.0" class="tick" text-anchor="middle">0</text>
+<text x="119.7" y="1032.0" class="tick" text-anchor="middle">2</text>
+<text x="197.3" y="1032.0" class="tick" text-anchor="middle">4</text>
+<text x="275.0" y="1032.0" class="tick" text-anchor="middle">6</text>
+<text x="352.7" y="1032.0" class="tick" text-anchor="middle">8</text>
+<text x="430.3" y="1032.0" class="tick" text-anchor="middle">10</text>
+<text x="508.0" y="1032.0" class="tick" text-anchor="middle">12</text>
+<text x="24.0" y="1076.0" class="note" text-anchor="start">Methods differ: API calls with search forced on, prompt-tracking tools and donated chat</text>
+<text x="24.0" y="1094.0" class="note" text-anchor="start">histories. The bars show a range, not a like-for-like ranking. Ahrefs’ GPT-5.6 figure counts only</text>
+<text x="24.0" y="1112.0" class="note" text-anchor="start">the 14.4% of responses that searched.</text>
+<text x="24.0" y="1134.0" class="note" text-anchor="start">Sources: Seer Interactive (Haigler, 2025); Peec AI (Rudzki, 2026); Amani et al., 2026; Ahrefs</text>
+<text x="24.0" y="1152.0" class="note" text-anchor="start">(Ong, 2025; Linehan, 2026).</text>
+</svg>
