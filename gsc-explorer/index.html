@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1220"><meta name="description" content="Free Windows app that pulls Google Search Console data past the 1,000-row limit, stores it locally, and lets you filter, compare and export it. Install guide included."><link rel="canonical" href="https://nikolaseo.com/gsc-explorer/"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../site.css"><title>GSC Explorer: Free Search Console Data Tool for Windows | NikolaSEO</title>
+<meta name="author" content="Nikola Djurkovic">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NikolaSEO">
+<meta property="og:title" content="GSC Explorer: Search Console data without the 1,000-row limit">
+<meta property="og:description" content="Free Windows app that pulls Google Search Console data past the 1,000-row limit, stores it locally, and lets you filter, compare and export it. Install guide included.">
+<meta property="og:url" content="https://nikolaseo.com/gsc-explorer/">
+<meta property="og:image" content="https://nikolaseo.com/gsc-explorer/gsc-explorer-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GSC Explorer: Search Console data, no 1,000-row ceiling. Free Windows app by NikolaSEO.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "GSC Explorer", "applicationCategory": "BusinessApplication", "applicationSubCategory": "SEO tool", "operatingSystem": "Windows 10, Windows 11", "softwareVersion": "1.5.2", "fileSize": "40 MB", "downloadUrl": "https://github.com/nikdjurkovic-beepbeep/portfolio/releases/download/gsc-explorer-v1.5.2/GSC-Explorer-Setup-1.5.2.exe", "installUrl": "https://nikolaseo.com/gsc-explorer/#install", "description": "Free Windows app that pulls Google Search Console data past the 1,000-row limit, stores it locally, and lets you filter, compare and export it. Install guide included.", "url": "https://nikolaseo.com/gsc-explorer/", "image": "https://nikolaseo.com/gsc-explorer/gsc-explorer-og.png", "screenshot": ["https://nikolaseo.com/gsc-explorer/gsc-explorer-overview.webp", "https://nikolaseo.com/gsc-explorer/gsc-explorer-query-losers.webp", "https://nikolaseo.com/gsc-explorer/gsc-explorer-cannibalization.webp"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikola Djurkovic", "url": "https://nikolaseo.com/"}, "datePublished": "2026-12-04", "inLanguage": "en"}</script>
+<style>
+.gx-hero{padding-bottom:30px}
+.gx-meta{color:var(--muted);font-size:14px;margin:16px 0 0}.gx-meta a{color:var(--accent)}
+.gx-shot{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.gx-shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+.gx-shot figcaption{padding:10px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.gx-shot-hero{margin:10px 0 20px}
+.gx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gx-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:22px 24px}
+.gx-card h3{margin:0 0 8px;font-size:18px}.gx-card p,.gx-card li{color:var(--muted);margin:0 0 10px}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.gx-gallery{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gx-split{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;align-items:start}
+.gx-split p,.gx-list li{color:var(--muted)}
+.gx-list{padding-left:20px;margin:0}.gx-list li{margin-bottom:8px}.gx-list strong,.gx-split strong,.gx-steps strong{color:var(--text)}
+.gx-mini{padding-left:20px;color:var(--muted);margin:0 0 10px}.gx-mini li{margin-bottom:4px}
+.gx-steps{list-style:none;counter-reset:gx;padding:0;margin:0;display:grid;gap:16px}
+.gx-steps>li{counter-increment:gx;position:relative;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:22px 24px 22px 76px}
+.gx-steps>li:before{content:counter(gx);position:absolute;left:22px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#07141a;font-weight:800;display:grid;place-items:center}
+.gx-steps h3{margin:4px 0 8px;font-size:19px}.gx-steps p{color:var(--muted);margin:0 0 10px}
+.gx-note{border-left:3px solid var(--warning);background:var(--panel2);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:10px}
+.gx-note>strong{color:var(--warning);display:block;margin-bottom:4px}.gx-note p,.gx-note li{color:var(--muted);margin:4px 0}.gx-note ul{padding-left:18px;margin:6px 0}
+code{background:#16263d;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.9em;word-break:break-word}
+#privacy .intro,#connect .intro{max-width:820px}
+.gx-split a,.gx-list a,.gx-steps a,.gx-faq a,.gx-card a{color:var(--accent)}
+.gx-faq{display:grid;gap:10px;margin-bottom:24px}
+.gx-faq details{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 18px}
+.gx-faq summary{cursor:pointer;font-weight:650}.gx-faq p{color:var(--muted);margin:10px 0 2px}
+.gx-sha{color:var(--muted);font-size:14px}.gx-sha code{font-size:12px}
+.gx-lightbox{position:fixed;inset:0;background:#05090fe6;display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+.gx-lightbox.open{display:flex}.gx-lightbox img{max-width:100%;max-height:100%;border-radius:10px;border:1px solid var(--line)}
+.gx-lightbox button{position:absolute;top:16px;right:20px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+@media(max-width:900px){.gx-grid{grid-template-columns:1fr 1fr}.gx-split{grid-template-columns:1fr}}
+@media(max-width:700px){.gx-grid,.gx-two,.gx-gallery{grid-template-columns:1fr}.gx-steps>li{padding:64px 18px 18px}.gx-steps>li:before{top:18px;left:18px}}
+</style></head><body>
+<header><div class="wrap nav"><a href="../#top" class="logo" aria-label="Nikola Djurkovic home">ND<span>.</span></a><nav aria-label="Main navigation"><a href="../#about">About</a><a href="../#experience">Experience</a><details class="nav-dropdown" name="main-nav"><summary class="active">SEO Tools</summary><div class="dropdown-panel"><a href="../gsc-explorer/" aria-current="page">GSC Explorer</a><a href="../redirect-mapping-validator/">Redirect Mapping Validator</a><a href="../http-status-checker/">HTTP Status Code Checker</a><a href="../ai-crawler-access-checker/">AI Crawler Access Checker</a><a href="../robots-txt-generator/">Robots.txt Generator</a><a href="../seo-regex-tester/">SEO Regex Tester</a><a href="../hreflang-validator/">Hreflang Validator</a><a href="../xml-sitemap-analyzer/">XML Sitemap Analyzer</a><a href="../schema-markup-generator/">Schema Markup Generator</a><a href="../serp-preview/">SERP Snippet Preview</a></div></details><details class="nav-dropdown" name="main-nav"><summary>SEO Studies</summary><div class="dropdown-panel"><a href="../seo-vs-geo-case-study/">SEO vs GEO Case Study</a><a href="../seo-myths/">10 SEO Myths That Won’t Die</a><a href="../crawl-budget/">Crawl Budget: When Does It Matter?</a><a href="../schema-markup/">How Much Does Schema Markup Matter?</a><a href="../javascript-seo/">JavaScript SEO: What Google Renders</a><a href="../seo-migrations/">Where SEO Migrations Go Wrong</a><a href="../crawlability-vs-indexability/">Crawlability vs. Indexability</a><a href="../internal-linking/">Internal Linking at Scale</a><a href="../hreflang/">Why Hreflang Implementations Fail</a><a href="../canonical-tags/">Canonical Tag Mistakes</a><a href="../query-fan-out/">How Query Fan-Out Works</a></div></details><a href="../#expertise">Expertise</a><a href="../#contact">Contact</a></nav></div></header>
+<main><div class="wrap">
+<section class="page-hero gx-hero"><div class="breadcrumb"><a href="../">Portfolio</a> / SEO Tools</div><div class="eyebrow">Free Windows desktop app · Google Search Console</div><h1>GSC<br><span>Explorer.</span></h1><p class="lead">Pull your Google Search Console performance data past the 1,000-row limit, keep it on your own computer, and filter, compare and export all of it. Built for SEOs who manage their own sites and their clients' sites.</p>
+<div class="actions"><a class="btn" href="https://github.com/nikdjurkovic-beepbeep/portfolio/releases/download/gsc-explorer-v1.5.2/GSC-Explorer-Setup-1.5.2.exe" id="download">Download for Windows ↓</a><a class="btn secondary" href="#install">Installation guide</a></div>
+<p class="gx-meta">Version 1.5.2 · 40 MB · Windows 10 and 11 (64-bit) · Free · <a href="https://github.com/nikdjurkovic-beepbeep/portfolio/releases/tag/gsc-explorer-v1.5.2">Release notes</a></p></section>
+
+<figure class="gx-shot gx-shot-hero"><img src="gsc-explorer-overview.webp" width="1440" height="900" alt="GSC Explorer overview: clicks, impressions, CTR and position for the last six months compared with the previous period, with a daily trend chart."><figcaption>Overview of a demo property: six months compared with the previous period.</figcaption></figure>
+
+<section id="features"><div class="eyebrow">What it does</div><h2>Search Console data, without the ceiling</h2><p class="intro">The Search Console interface shows and exports at most 1,000 rows. GSC Explorer uses the Search Console API instead, pulls your data one day at a time, and stores it in a local database, so every view works on the full data set.</p>
+<div class="gx-grid">
+<div class="gx-card"><h3>Past the 1,000-row limit</h3><p>Up to 50,000 rows per day for each search type and property, which is what the API allows. Pulled day by day, that adds up to millions of rows for a large site.</p></div>
+<div class="gx-card"><h3>Your history stays yours</h3><p>The first sync backfills the 16 months Google keeps. After that, your local history keeps growing, so you can still compare years after Google has dropped them.</p></div>
+<div class="gx-card"><h3>Filters that SEOs actually use</h3><p>Include and exclude regex for queries and pages, a brand and non-brand split, and minimum or maximum clicks, impressions, CTR and position.</p></div>
+<div class="gx-card"><h3>Winners and losers</h3><p>Compare any range with the previous period or the same dates a year earlier, and sort by the change. Queries and pages that dropped to zero still show up.</p></div>
+<div class="gx-card"><h3>Folders and cannibalization</h3><p>Group pages by folder at any depth, and find queries where several of your pages split the impressions.</p></div>
+<div class="gx-card"><h3>Exports and client sites</h3><p>Export any view to CSV with every row, not only the first 100. Add client properties as soon as they share read-only access with the app.</p></div>
+</div></section>
+
+<section id="screenshots"><div class="eyebrow">Inside the app</div><h2>Screenshots</h2><p class="intro">All screenshots use the built-in demo property, so you can try every view before connecting your own data.</p>
+<div class="gx-gallery">
+<figure class="gx-shot"><img src="gsc-explorer-query-losers.webp" width="1440" height="900" loading="lazy" alt="Queries table sorted by the biggest click losses compared with the previous period."><figcaption>Queries sorted by the biggest click losses.</figcaption></figure>
+<figure class="gx-shot"><img src="gsc-explorer-cannibalization.webp" width="1440" height="900" loading="lazy" alt="Cannibalization report listing queries where two pages split impressions, with each page's share."><figcaption>Queries where several pages split impressions.</figcaption></figure>
+<figure class="gx-shot"><img src="gsc-explorer-folders.webp" width="1440" height="900" loading="lazy" alt="Folder report grouping pages by their first URL folder with clicks, impressions and changes."><figcaption>Traffic grouped by URL folder.</figcaption></figure>
+<figure class="gx-shot"><img src="gsc-explorer-connect-wizard.webp" width="1440" height="900" loading="lazy" alt="Connection wizard asking whether the website is already set up in Google Search Console."><figcaption>The connection wizard walks you through Google setup.</figcaption></figure>
+</div></section>
+
+<section id="requirements"><div class="eyebrow">Before you start</div><h2>Requirements</h2>
+<ul class="gx-list">
+<li><strong>Windows 10 or 11, 64-bit.</strong> No administrator rights needed. The app installs for your user account only.</li>
+<li><strong>Python 3.12 or 3.13.</strong> If it isn't installed, Setup offers to install Python 3.12 for you with one click (it uses Windows' built-in package manager). You can also get it from <a href="https://www.python.org/downloads/windows/">python.org</a>.</li>
+<li><strong>A Google account with access to Search Console</strong> for the sites you want to analyze, and a free Google Cloud project for the API connection. The app walks you through both.</li>
+<li><strong>About 250 MB of disk space</strong> for the app, plus your data: a few megabytes for a small site, up to a few gigabytes for a very large one.</li>
+</ul></section>
+
+<section id="install"><div class="eyebrow">Step by step</div><h2>How to install GSC Explorer on Windows</h2><p class="intro">Installation takes about a minute. The app isn't code-signed yet, so Windows and your browser show a few warnings along the way. Here's exactly what to click.</p>
+<ol class="gx-steps">
+<li><h3>Download the installer</h3><p>Click <a href="https://github.com/nikdjurkovic-beepbeep/portfolio/releases/download/gsc-explorer-v1.5.2/GSC-Explorer-Setup-1.5.2.exe">Download for Windows</a>. The file is <code>GSC-Explorer-Setup-1.5.2.exe</code>, about 40 MB, hosted on GitHub.</p>
+<div class="gx-note"><strong>If your browser warns you</strong><ul><li><strong>Chrome:</strong> "GSC-Explorer-Setup-1.5.2.exe isn't commonly downloaded". In the downloads bubble, choose <strong>Keep</strong> (newer versions call it <strong>Download suspicious file</strong>).</li><li><strong>Edge:</strong> "isn't commonly downloaded. Make sure you trust it before you open it." Hover over the download, click <strong>…</strong> → <strong>Keep</strong> → <strong>Show more</strong> → <strong>Keep anyway</strong>.</li><li><strong>Firefox</strong> usually downloads it without a prompt.</li></ul><p>These warnings appear for any new program that few people have downloaded yet. They are not a virus detection.</p></div></li>
+<li><h3>Run the installer</h3><p>Double-click <code>GSC-Explorer-Setup-1.5.2.exe</code> in your Downloads folder.</p>
+<div class="gx-note"><strong>"Windows protected your PC"</strong><p>Windows SmartScreen shows this blue window for programs without a code-signing certificate. Click <strong>More info</strong>, check that the app is <em>GSC-Explorer-Setup-1.5.2.exe</em>, then click <strong>Run anyway</strong>.</p><p>Your antivirus (for example Bitdefender or Windows Defender) may scan the file for a few seconds first. That's normal.</p></div></li>
+<li><h3>Click through the setup wizard</h3><ul class="gx-list"><li><strong>Welcome</strong>: click <strong>Next</strong>.</li><li><strong>License</strong>: read it and click <strong>I Agree</strong>.</li><li><strong>Components</strong>: Desktop shortcut and Start Menu shortcut are ticked. Tick <strong>Demo property</strong> if you'd like sample data to explore first.</li><li><strong>Install location</strong>: keep the default, <code>%LOCALAPPDATA%\Programs\GSC Explorer</code>, and click <strong>Install</strong>.</li></ul></li>
+<li><h3>Let Setup finish</h3><p>Setup closes any running copy of the app, finds Python and installs the app's components from inside the installer, without downloading anything. It then tests the app and creates your shortcuts. Click <strong>Show details</strong> to watch. The last test line should read <code>RESULT: everything works.</code></p>
+<div class="gx-note"><strong>If Python isn't installed</strong><p>Setup asks "Install Python 3.12 now?". Click <strong>Yes</strong> and wait about a minute. Windows may ask for confirmation once.</p></div></li>
+<li><h3>Launch GSC Explorer</h3><p>Leave <strong>Launch GSC Explorer</strong> ticked and click <strong>Finish</strong>. From now on, open it from the desktop icon or by typing "GSC" in the Start menu. To pin it to the taskbar, right-click its taskbar icon while it's open and choose <strong>Pin to taskbar</strong>.</p></li>
+</ol></section>
+
+<section id="connect"><div class="eyebrow">First run</div><h2>Connect your Search Console data</h2><p class="intro">Click <strong>Connect Google Search Console</strong>. The wizard first asks whether your site is already set up in Search Console.</p>
+<div class="gx-two">
+<div class="gx-card"><h3>Yes, I have Search Console</h3><p>Choose <strong>Service account</strong> (recommended). It's a dedicated, read-only Google account for the app: no sign-in screens, and access never expires. The wizard links each step in Google Cloud:</p><ol class="gx-mini"><li>Create a free Google Cloud project.</li><li>Enable the Google Search Console API.</li><li>Create a service account and download its JSON key.</li><li>Choose that file in the app.</li><li>In Search Console, add the service account's email as a <strong>Restricted</strong> user on each property.</li></ol><p>Prefer your own Google login? Choose <strong>Sign in with my Google account</strong> instead.</p></div>
+<div class="gx-card"><h3>No, I need to set it up</h3><p>The wizard walks you through adding your site to Search Console: choosing a <strong>Domain</strong> or <strong>URL prefix</strong> property, verifying ownership with a DNS record or an HTML file, and submitting your sitemap. Data usually starts appearing within a few days of verification.</p></div>
+</div>
+<p>Then click <strong>+ Add property</strong>, tick your sites and click <strong>Add &amp; start sync</strong>. The first sync pulls up to 16 months of history, newest days first, and you can use the app while it runs.</p></section>
+
+<section id="clients"><div class="eyebrow">Agencies and freelancers</div><h2>Adding a client's site</h2>
+<div class="gx-split"><div><p>A client's property appears in <strong>+ Add property</strong> as soon as the client gives your service account read-only access. The <strong>Client's site not listed?</strong> box in that window does the rest:</p><ul class="gx-list"><li><strong>Copy</strong> your service account email.</li><li>Type the client's email and click <strong>Email instructions</strong>. Your mail app opens with a short, ready-to-send message explaining the four clicks they need.</li><li>Once they've done it, click <strong>Refresh list</strong>. Their site shows up with a checkbox.</li></ul><p>Restricted access is read-only. The app can't change anything in their Search Console or on their site. If you're already an Owner or Full user on their property, add the email yourself.</p></div>
+<figure class="gx-shot"><img src="gsc-explorer-add-client-property.webp" width="1440" height="900" loading="lazy" alt="Add properties window with the 'Client's site not listed?' box: service account email, client email field and Email instructions button."><figcaption>The client invite box in Add properties.</figcaption></figure></div></section>
+
+<section id="privacy"><div class="eyebrow">Privacy</div><h2>Your data stays on your computer</h2><p class="intro">GSC Explorer talks directly to Google's Search Console API with credentials you create. Everything it downloads is stored only on your computer, in <code>%LOCALAPPDATA%\GSC Explorer</code>. Nothing is sent to me. The only other request it makes is to Google's public favicon service, to show each site's icon. Back up that folder to keep your history.</p></section>
+
+<section id="update"><div class="eyebrow">Maintenance</div><h2>Updating and uninstalling</h2>
+<div class="gx-two">
+<div class="gx-card"><h3>Update</h3><p>Download the new installer from this page and run it. It installs over the old version in the same folder. Your data, Google connection and shortcuts carry over.</p></div>
+<div class="gx-card"><h3>Uninstall</h3><p>Open Windows <strong>Settings → Apps → Installed apps</strong>, find <strong>GSC Explorer</strong> and click <strong>Uninstall</strong>. You'll be asked whether to also delete your downloaded data. The default keeps it, in case you reinstall later.</p></div>
+</div></section>
+
+<section id="faq"><div class="eyebrow">Troubleshooting</div><h2>Common questions</h2>
+<div class="gx-faq">
+<details><summary>Is GSC Explorer free?</summary><p>Yes. There is no account, subscription or usage limit. Google's API quotas are generous enough that you won't hit them in normal use.</p></details>
+<details><summary>Why does Windows say the app is unrecognized?</summary><p>The installer isn't signed with a paid code-signing certificate, so SmartScreen doesn't know it yet. Click <strong>More info → Run anyway</strong>. The SHA-256 checksum below lets you confirm the file wasn't altered.</p></details>
+<details><summary>The setup wizard said "The app test reported a problem"</summary><p>Open <strong>Show details</strong> and look for the <code>[FAIL]</code> line. Running Setup again repairs most problems. You can also open <code>Troubleshoot GSC Explorer.bat</code> in the install folder, which starts the app with a visible log.</p></details>
+<details><summary>"GSC Explorer is already running"</summary><p>The app is open somewhere, or an earlier copy didn't close properly. Check the taskbar. If you can't find it, run Setup again (it closes leftover copies) or restart Windows.</p></details>
+<details><summary>No properties appear in Add property</summary><p>The connected account doesn't have access to any properties yet. Add the service account's email as a Restricted user in Search Console (Settings → Users and permissions → Add user), then click <strong>Refresh list</strong>.</p></details>
+<details><summary>Why are my query totals lower than the property totals?</summary><p>Google never exposes anonymized queries through the API, so query-level views always add up to less than the property's total clicks. Each view in the app says which data source it uses.</p></details>
+<details><summary>Does it work on macOS or Linux?</summary><p>Not yet. This version is built for Windows only.</p></details>
+</div>
+<p class="gx-sha">SHA-256 of <code>GSC-Explorer-Setup-1.5.2.exe</code>:<br><code>e5fea829008a86f734007e31b09287e2e1f564bbaa493f49c17ad4c9bcc64537</code></p>
+<div class="actions"><a class="btn" href="https://github.com/nikdjurkovic-beepbeep/portfolio/releases/download/gsc-explorer-v1.5.2/GSC-Explorer-Setup-1.5.2.exe">Download GSC Explorer 1.5.2 ↓</a></div></section>
+</div></main>
+<footer><div class="wrap foot"><span>© <span id="year">2026</span> Nikola Djurkovic</span><span><a href="../">Portfolio</a> · Belgrade, Serbia</span></div></footer>
+<div class="gx-lightbox" id="gxLightbox" role="dialog" aria-modal="true" aria-label="Expanded screenshot"><button type="button" id="gxClose">Close ✕</button><img id="gxLarge" alt=""></div>
+<script>document.getElementById('year').textContent = new Date().getFullYear();
+(() => {
+  const lb = document.getElementById('gxLightbox'), big = document.getElementById('gxLarge');
+  const close = () => { lb.classList.remove('open'); document.body.style.overflow = ''; big.removeAttribute('src'); };
+  document.querySelectorAll('.gx-shot img').forEach(im => im.addEventListener('click', () => { big.src = im.currentSrc || im.src; big.alt = im.alt; lb.classList.add('open'); document.body.style.overflow = 'hidden'; }));
+  document.getElementById('gxClose').addEventListener('click', close);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
+})();
+</script><script src="../nav.js"></script></body>
+</html>

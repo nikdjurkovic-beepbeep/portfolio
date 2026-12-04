@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nikolaseo.com/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://nikolaseo.com/gsc-explorer/</loc>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://nikolaseo.com/redirect-mapping-validator/</loc>
