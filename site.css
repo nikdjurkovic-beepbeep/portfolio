@@ -302,3 +302,18 @@ a.cms-internal-link:hover {
     overflow-wrap: normal;
   }
 }
+
+/* Section hubs (CMS): divider between the hub hero and its intro */
+.hub-intro{border-top:1px solid var(--line);padding-top:40px}
+/* "All SEO studies / tools" buttons under homepage lists */
+.section-more{margin:26px 0 0}
+/* Dropdowns whose label links to a section hub: label = link, arrow = open the list */
+.nav-dropdown summary .nav-parent{color:inherit;font-size:inherit}
+.nav-dropdown summary .nav-parent:hover{color:var(--accent)}
+.nav-dropdown summary:after{padding:4px 4px 4px 9px}
+/* Visible breadcrumbs (CMS) */
+.breadcrumb .sep{color:var(--muted)}
+.breadcrumb [aria-current="page"]{color:var(--text)}
+/* Header: dropdown labels on the same line as the plain links */
+header nav[aria-label="Main navigation"]{align-items:center}
+.nav-dropdown summary:after{display:inline-block;transform:translateY(-2px)}

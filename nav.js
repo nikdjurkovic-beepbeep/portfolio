@@ -27,4 +27,19 @@
       if (hadFocus) menu.querySelector('summary')?.focus();
     });
   });
+  // Mouse users: open a dropdown on hover. The label of a section dropdown is a link to its hub page,
+  // so clicking it navigates; the list is one hover away (touch users tap the arrow).
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    menus.forEach(menu => {
+      let timer;
+      menu.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        menus.forEach(other => { if (other !== menu) other.open = false; });
+        menu.open = true;
+      });
+      menu.addEventListener('mouseleave', () => {
+        timer = setTimeout(() => { if (!menu.contains(document.activeElement)) menu.open = false; }, 200);
+      });
+    });
+  }
 })();

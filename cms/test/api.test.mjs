@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 import fs from 'node:fs';
 const W = 'http://localhost:8787';
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = (process.env.CMS_FIXTURE || '/tmp/cms-fixture').replace(/\/?$/, '/'); // snapshot served by the mock (test/restart.sh)
 const SITE_PAGES = [...fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !f.startsWith('google')),
   ...fs.readdirSync(ROOT, { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(`${ROOT}${d.name}/index.html`) && !['admin', 'cms'].includes(d.name)).map(d => `${d.name}/index.html`)].length;
 const GH = 'http://localhost:8789/repos/o/r';

@@ -18,7 +18,7 @@ Test suites:
 - `test/ui_smoke.py`: 36 browser checks
 - `test/ui_2fa.py`: 16 browser checks
 - `test/move.test.mjs`: 6 (link rewriter)
-- `test/sections.test.mjs`: 11 (rehearses the studies/tools migration; link integrity of every page after each move)
+- `test/sections.test.mjs`: 12 (rehearses the studies/tools migration; link integrity of every page after each move)
 - `scripts/verify-deploy.mjs`: 2,024 HTTP checks locally
 
 ## Priority 1 — Core CMS
@@ -98,6 +98,9 @@ Test suites:
 | Assign/remove pages to sections = URL move: one commit, site-wide link rewrite, 301s (page + folder files), no chains, sitemap, menu, optional breadcrumb schema, preview first | Tested | sections #3–#6, #11 |
 | Hub list kept current on publish/unpublish and when agents commit into a section folder | Tested | sections #8 |
 | Auto-sync ignores files at redirected URLs (agent re-committing a moved page) | Tested | sections #7 |
+| Menu dropdown with its own URL (label links to the hub, arrow/hover opens the list) | Tested | nav unit, sections #11 |
+| Visible breadcrumbs from the same trail as the BreadcrumbList JSON-LD (menu labels; hub from section folder) | Tested | nav unit, sections #4, #5, #11 |
+| Section list embedded in other pages (homepage latest studies), kept current | Tested | nav unit, sections #4, #8 |
 | Commits use inline tree content: ~10 GitHub calls per publish or move regardless of page count | Tested | sections #4 (counted) |
 | Navigation: create, edit, delete, reorder, nest, labels, internal/external, new tab | Tested | api2 #11, ui |
 | Navigation preview on any page | Tested | api2 #11 |
