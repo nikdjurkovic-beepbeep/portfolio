@@ -364,8 +364,9 @@ export function readMenuFromHtml(html) {
   for (const node of nav.children) {
     if (node.tagName === 'A') items.push({ label: textOf(node), url: toUrl(node.getAttribute('href')), newTab: node.getAttribute('target') === '_blank', children: [] });
     if (node.tagName === 'DETAILS') {
+      const parentLink = node.querySelector('summary a[href]');
       items.push({
-        label: textOf(node.querySelector('summary')) || 'Menu', url: '', newTab: false,
+        label: textOf(node.querySelector('summary')) || 'Menu', url: parentLink ? toUrl(parentLink.getAttribute('href')) : '', newTab: false,
         children: [...node.querySelectorAll('.dropdown-panel > a')].map(a => ({ label: textOf(a), url: toUrl(a.getAttribute('href')), newTab: a.getAttribute('target') === '_blank', children: [] }))
       });
     }
@@ -403,8 +404,13 @@ export function renderNav(items, path) {
   };
   const parts = items.map(item => {
     if (item.children?.length) {
-      const active = item.children.some(c => !/^[a-z]+:/i.test(c.url) && c.url.split('#')[0] === current && !c.url.includes('#'));
-      return `<details class="nav-dropdown" name="main-nav"><summary${active ? ' class="active"' : ''}>${escapeText(item.label)}</summary><div class="dropdown-panel">${item.children.map(link).join('')}</div></details>`;
+      const own = item.url && !/^[a-z]+:/i.test(item.url) && item.url.split('#')[0] === current;
+      const active = own || item.children.some(c => !/^[a-z]+:/i.test(c.url) && c.url.split('#')[0] === current && !c.url.includes('#'));
+      // A dropdown with its own URL (a section hub): the label is a link, the chevron opens the list.
+      const label = item.url
+        ? `<a class="nav-parent" href="${escapeAttr(relHref(item.url, path))}"${own ? ' aria-current="page"' : ''}>${escapeText(item.label)}</a>`
+        : escapeText(item.label);
+      return `<details class="nav-dropdown" name="main-nav"><summary${active ? ' class="active"' : ''}>${label}</summary><div class="dropdown-panel">${item.children.map(link).join('')}</div></details>`;
     }
     return link(item);
   });
@@ -496,15 +502,36 @@ export function newArticleHtml(templateHtml, { slug, title, description, parentP
  */
 export function hubPathFor(slug) { return `${slug}/index.html`; }
 
-export function renderHubCards(items, hubPath, cta) {
-  if (!items.length) return '<p class="hub-empty">No pages in this section yet.</p>';
-  const cards = items.map(it => {
-    const hubUrl = urlForPath(hubPath);
-    const href = it.url.startsWith(hubUrl) && it.url !== hubUrl ? it.url.slice(hubUrl.length) : (`${depthPrefix(hubPath)}${it.url.replace(/^\//, '')}` || './');
+/** Card markup for pages, linked relative to the page at `path` (short form inside its own folder). */
+export function renderCards(items, path, cta) {
+  const dir = urlForPath(path).replace(/[^/]*$/, '');
+  return items.map(it => {
+    const href = it.url.startsWith(dir) && it.url !== dir ? it.url.slice(dir.length) : (`${depthPrefix(path)}${it.url.replace(/^\//, '')}` || './');
     return `<a class="tool-card" href="${escapeAttr(href)}"><h3>${escapeText(it.title)}</h3>${it.description ? `<p>${escapeText(it.description)}</p>` : ''}<span class="card-link">${escapeText(cta || 'Read more →')}</span></a>`;
   }).join('');
-  return `<div class="tool-cards">${cards}</div>`;
 }
+
+export function renderHubCards(items, hubPath, cta) {
+  if (!items.length) return '<p class="hub-empty">No pages in this section yet.</p>';
+  return `<div class="tool-cards">${renderCards(items, hubPath, cta)}</div>`;
+}
+
+/**
+ * Section lists embedded in other pages (e.g. the homepage):
+ * <div class="tool-cards" data-cms-hub-embed="seo-studies" data-cms-limit="6" data-cms-order="newest"></div>
+ * lists: Map(slug -> { items, cta }). String-based; cards contain no <div>, so the first </div> closes the list.
+ */
+export function applyHubEmbeds(html, path, lists) {
+  return html.replace(/(<div\b[^>]*\sdata-cms-hub-embed="([a-z0-9-]+)"[^>]*>)[\s\S]*?(<\/div>)/gi, (all, open, slug, close) => {
+    const list = lists.get(slug);
+    if (!list) return all;
+    let items = /\sdata-cms-order="newest"/.test(open) ? [...list.items].sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || ''))) : list.items;
+    const limit = Number((open.match(/\sdata-cms-limit="(\d+)"/) || [])[1]) || 0;
+    if (limit) items = items.slice(0, limit);
+    return `${open}${renderCards(items, path, list.cta)}${close}`;
+  });
+}
+export const embeddedSections = html => [...String(html || '').matchAll(/\sdata-cms-hub-embed="([a-z0-9-]+)"/g)].map(m => m[1]);
 
 export function hubSchema({ name, description, url, items }) {
   return {
@@ -582,4 +609,34 @@ export function setBreadcrumbSchema(html, trail) {
     out = out.replace(/<\/head>/i, `${block}\n</head>`);
   }
   return out;
+}
+
+/**
+ * Visible breadcrumb trail, managed by the CMS (<nav class="breadcrumb" data-cms-crumbs>), from the same
+ * trail as the BreadcrumbList JSON-LD. Replaces a hand-written <div class="breadcrumb">, otherwise goes
+ * at the top of the hero. String-based: the rest of the file stays byte-for-byte.
+ */
+export function renderVisibleBreadcrumbs(path, trail) {
+  const parts = trail.map((item, i) => (i === trail.length - 1
+    ? `<span aria-current="page">${escapeText(item.name)}</span>`
+    : `<a href="${escapeAttr(`${depthPrefix(path)}${item.url.replace(/^\//, '')}` || './')}">${escapeText(item.name)}</a>`));
+  return `<nav class="breadcrumb" aria-label="Breadcrumb" data-cms-crumbs>${parts.join('<span class="sep" aria-hidden="true"> / </span>')}</nav>`;
+}
+
+export function setVisibleBreadcrumbs(html, path, trail) {
+  const managed = /<nav class="breadcrumb"[^>]*\sdata-cms-crumbs[^>]*>[\s\S]*?<\/nav>/i;
+  if (!trail?.length) return html.replace(managed, '');
+  const markup = renderVisibleBreadcrumbs(path, trail);
+  if (managed.test(html)) return html.replace(managed, markup);
+  const legacy = /<div class="breadcrumb">[\s\S]*?<\/div>/i;
+  if (legacy.test(html)) return html.replace(legacy, markup);
+  const hero = /<section class="[^"]*\b(?:hero|page-hero)\b[^"]*"[^>]*>/i;
+  if (hero.test(html)) return html.replace(hero, m => `${m}${markup}`);
+  const main = /<main[^>]*>(\s*<div class="wrap">)?/i;
+  return main.test(html) ? html.replace(main, m => `${m}${markup}`) : html;
+}
+
+/** Breadcrumb JSON-LD and the visible trail together. */
+export function setBreadcrumbs(html, path, trail) {
+  return setVisibleBreadcrumbs(setBreadcrumbSchema(html, trail), path, trail);
 }

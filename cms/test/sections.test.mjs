@@ -5,6 +5,7 @@
 // then checks every link on every page of the resulting site resolves to a real file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 const W = 'http://localhost:8787';
 const GH = 'http://localhost:8789/repos/o/r';
@@ -69,6 +70,12 @@ test('setup, sync and menu import', async () => {
   assert.equal(r.status, 200, JSON.stringify(r.data));
   r = await api('POST', '/menus/import-from-site');
   assert.equal(r.status, 200);
+  // The homepage gets a CMS-managed "latest studies" list, like the live homepage.
+  const home = fs.readFileSync(`${process.env.CMS_FIXTURE || '/tmp/cms-fixture'}/index.html`, 'utf8')
+    .replace('  <section id="tools">', '  <section id="studies"><h2>SEO studies</h2><div class="tool-cards" data-cms-hub-embed="seo-studies" data-cms-limit="6" data-cms-order="newest"></div></section>\n  <section id="tools">');
+  await fetch(`${GH}/_external-commit`, { method: 'POST', headers: { ...AUTH.headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ path: 'index.html', text: home }) });
+  r = await api('POST', '/pages/sync');
+  assert.deepEqual(r.data.updated, ['index.html']);
   assert.deepEqual(await brokenLinks(), [], 'the site starts with no broken links');
 });
 
@@ -130,8 +137,12 @@ test('move studies: one commit, few GitHub calls, 301s, hub published, no broken
   assert.match(page, /<link rel="canonical" href="https:\/\/nikolaseo\.com\/seo-studies\/seo-myths\/">/);
   assert.match(page, /"mainEntityOfPage": "https:\/\/nikolaseo\.com\/seo-studies\/seo-myths\/"/);
   assert.match(page, /data-cms-breadcrumbs>.*"name":"SEO Studies","item":"https:\/\/nikolaseo\.com\/seo-studies\/"/);
+  assert.match(page, /<nav class="breadcrumb" aria-label="Breadcrumb" data-cms-crumbs><a href="\.\.\/\.\.\/">Home<\/a><span class="sep" aria-hidden="true"> \/ <\/span><a href="\.\.\/\.\.\/seo-studies\/">SEO Studies<\/a><span class="sep" aria-hidden="true"> \/ <\/span><span aria-current="page">10 SEO Myths That Won’t Die<\/span><\/nav>/, 'visible trail uses the short nav label');
   const home = await rp.text('index.html');
   assert.match(home, /href="seo-studies\/seo-myths\/"/);
+  const latest = home.match(/data-cms-hub-embed="seo-studies"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.equal((latest.match(/class="tool-card"/g) || []).length, 6, 'homepage lists the 6 newest studies');
+  assert.match(latest, /^<a class="tool-card" href="seo-studies\/query-fan-out\/">/, 'newest first');
   assert.doesNotMatch(home, /href="seo-myths\/"/);
   const hub = await rp.text('seo-studies/index.html');
   assert.equal((hub.match(/class="tool-card"/g) || []).length, 11);
@@ -169,10 +180,13 @@ test('move studies: one commit, few GitHub calls, 301s, hub published, no broken
 });
 
 test('move tools too; then the whole site still has no broken links', async () => {
-  const r = await api('POST', '/sections/move', await moveAll(TOOLS, tools.id));
+  const r = await api('POST', '/sections/move', { ...(await moveAll(TOOLS, tools.id)), breadcrumbs: true });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   const rp = await repo();
   assert.ok(rp.files.has('seo-tools/gsc-explorer/index.html'));
+  const serp = await rp.text('seo-tools/serp-preview/index.html');
+  assert.doesNotMatch(serp, /Portfolio<\/a> \/ SEO Tools/, 'hand-written trail replaced');
+  assert.match(serp, /data-cms-crumbs>.*<a href="\.\.\/\.\.\/seo-tools\/">SEO Tools<\/a>.*<span aria-current="page">SERP Snippet Preview<\/span>/);
   assert.equal(((await rp.text('seo-tools/index.html')).match(/class="tool-card"/g) || []).length, 10);
   assert.equal((await live('/serp-preview/')).headers.get('location')?.endsWith('/seo-tools/serp-preview/'), true);
   assert.deepEqual(await brokenLinks(), []);
@@ -224,6 +238,7 @@ test('publishing a section page updates its card on the hub', async () => {
   assert.match(hub, /<h3>Hreflang, revisited<\/h3><p>A new card description\.<\/p>/);
   const pageHtml = await (await repo()).text('seo-studies/hreflang/index.html');
   assert.match(pageHtml, /<meta property="article:section" content="SEO Studies">/);
+  assert.match(await (await repo()).text('index.html'), /<h3>Hreflang, revisited<\/h3><p>A new card description\.<\/p>/, 'homepage list follows too');
 });
 
 test('slug rename inside a section updates links site-wide and the hub', async () => {
@@ -246,6 +261,34 @@ test('guards: hubs and nested pages cannot join a section; deleting a non-empty 
   assert.equal(r.status, 409);
   r = await api('PATCH', `/terms/${studies.id}`, { slug: 'research' });
   assert.equal(r.status, 422);
+});
+
+test('menu: section labels link to their hubs, Experience/Expertise removed; breadcrumbs re-rendered in one commit', async () => {
+  const menus = await api('GET', '/menus');
+  const m = menus.data.menus.find(x => x.location === 'primary');
+  const items = m.items.filter(i => !['Experience', 'Expertise'].includes(i.label)).map(i => (i.label === 'SEO Studies' ? { ...i, url: '/seo-studies/' } : i.label === 'SEO Tools' ? { ...i, url: '/seo-tools/' } : i));
+  let r = await api('PUT', `/menus/${m.id}`, { items });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  r = await api('POST', `/menus/${m.id}/publish`, {});
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const rp = await repo();
+  const tool = await rp.text('seo-tools/serp-preview/index.html');
+  const nav = tool.match(/<nav aria-label="Main navigation">[\s\S]*?<\/nav>/)[0];
+  assert.match(nav, /<summary class="active"><a class="nav-parent" href="\.\.\/\.\.\/seo-tools\/">SEO Tools<\/a><\/summary>/);
+  assert.match(nav, /<summary><a class="nav-parent" href="\.\.\/\.\.\/seo-studies\/">SEO Studies<\/a><\/summary>/);
+  assert.doesNotMatch(nav, /Experience|Expertise/);
+  const hub = await rp.text('seo-studies/index.html');
+  assert.match(hub, /<a class="nav-parent" href="\.\.\/seo-studies\/" aria-current="page">/);
+  assert.match(hub, /data-cms-crumbs(="")?><a href="\.\.\/">Home<\/a><span class="sep" aria-hidden="true"> \/ <\/span><span aria-current="page">SEO Studies<\/span><\/nav>/, 'hub has a visible trail');
+  // Re-reading the menu from the site keeps the hub URLs (auto-sync must not undo them).
+  const back = await api('POST', '/menus/import-from-site');
+  assert.equal(back.data.items.find(i => i.label === 'SEO Studies').url, '/seo-studies/');
+  r = await api('POST', '/pages/breadcrumbs', { dryRun: true });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const again = await api('POST', '/pages/breadcrumbs', {});
+  assert.equal(again.status, 200, JSON.stringify(again.data));
+  assert.deepEqual((await api('POST', '/pages/breadcrumbs', { dryRun: true })).data.pages, [], 'idempotent');
+  assert.deepEqual(await brokenLinks(), []);
 });
 
 test('final state: sitemap lists exactly the live pages, every one answers 200, every old URL is one 301 hop', async () => {

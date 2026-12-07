@@ -49,7 +49,7 @@ export async function renderMenus(ws) {
     return `<li data-path="${idx}"><div class="menu-item${it.children?.length ? ' has-children' : ''}">
       <div class="mi-fields">
         <input class="mi-label" value="${esc(it.label)}" aria-label="Label" placeholder="Label" ${manage ? '' : 'disabled'}>
-        ${it.children?.length && !it.url ? '<span class="muted">Dropdown</span>' : `<select class="mi-page" aria-label="Page" ${manage ? '' : 'disabled'}>${pageOptions(internal ? it.url.split('#')[0] : '')}</select><input class="mi-url" value="${esc(it.url)}" aria-label="URL" placeholder="/page/ or https://…" ${manage ? '' : 'disabled'}>`}
+        ${it.children?.length ? '<span class="muted" title="A dropdown can also link somewhere (e.g. a section hub): its label becomes a link and the arrow opens the list.">Dropdown</span>' : ''}<select class="mi-page" aria-label="Page" ${manage ? '' : 'disabled'}>${pageOptions(internal ? it.url.split('#')[0] : '')}</select><input class="mi-url" value="${esc(it.url)}" aria-label="URL" placeholder="${it.children?.length ? 'optional: link for the label, e.g. /seo-studies/' : '/page/ or https://…'}" ${manage ? '' : 'disabled'}>
         <label class="check small"><input type="checkbox" class="mi-tab" ${it.newTab ? 'checked' : ''} ${manage ? '' : 'disabled'}> new tab</label>
       </div>
       ${manage ? `<div class="mi-actions">

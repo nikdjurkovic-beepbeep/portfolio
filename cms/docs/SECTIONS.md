@@ -35,6 +35,22 @@ Other behaviour:
 - `article:section` on articles in a section is the section name.
 - A section's URL folder cannot be renamed; deleting a section requires moving its pages out first.
 
+## Navigation, breadcrumbs and section lists on other pages
+
+- **Dropdowns that link to a hub.** A menu dropdown can have its own URL (Menus → the dropdown's URL field).
+  The label then renders as a link (`<summary><a class="nav-parent">`) and the arrow opens the list. On
+  mouse devices `nav.js` opens dropdowns on hover; on touch devices the arrow opens them.
+- **Breadcrumbs.** A page with breadcrumbs on gets the `BreadcrumbList` JSON-LD **and** a visible trail
+  (`<nav class="breadcrumb" data-cms-crumbs>`) from the same data: Home › section hub › page. Names come
+  from the header-menu labels ("SERP Snippet Preview", not the H1 "SERP snippet preview."), else the title.
+  The hub is found from the parent page, or from the section folder for pages an agent committed there.
+  The visible trail replaces a hand-written `<div class="breadcrumb">` or goes at the top of the hero.
+  Rendered on every publish and move; **Pages → `POST /cms-api/pages/breadcrumbs`** re-renders all of them
+  in one commit (`{ "dryRun": true }` lists what would change).
+- **Section lists on other pages** (the homepage's "SEO studies"):
+  `<div class="tool-cards" data-cms-hub-embed="seo-studies" data-cms-limit="6" data-cms-order="newest"></div>`
+  is filled with cards by the CMS and kept current with the hub (moves, publish/unpublish, agent commits).
+
 ## Go-live runbook for nikolaseo.com (owner approval required)
 
 1. Merge the PR and deploy (`cms-deploy-N` pre-release). Migration `0003_sections.sql` runs in the workflow.
@@ -69,3 +85,10 @@ Other behaviour:
 <p>Small, single-purpose tools for the checks that keep coming up in audits and migrations. Most run entirely in your browser, so the URLs and files you paste stay on your machine. The tools that need to fetch a live URL do it through a small Cloudflare Worker, and GSC Explorer is a free Windows app that pulls Search Console data past the 1,000-row limit.</p>
 <p>No sign-up, nothing to install except GSC Explorer.</p>
 ```
+
+## Go-live 2 (2026-12-07): hub links in the menu, breadcrumbs, homepage studies
+
+1. Merge the PR (site: `site.css`, `nav.js`, homepage studies section, tool pages' "All SEO tools" → `/seo-tools/`), deploy `cms-deploy-6`.
+2. Menus → Main navigation: SEO Tools URL `/seo-tools/`, SEO Studies URL `/seo-studies/`; remove Experience and Expertise → Publish.
+3. `POST /cms-api/pages/breadcrumbs` (one commit: visible trails on all section pages and hubs; replaces the tools' "Portfolio / SEO Tools").
+4. Verify live, then resubmit nothing: URLs did not change.

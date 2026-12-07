@@ -63,6 +63,9 @@ Click inside a link to edit or remove it.
 - A page can also be moved from the editor: **Page** tab → **Section**.
 - What a move does, in one commit: moves the page folder (with its images), rewrites links to it on every page, adds 301s from the old URL and its files, updates the hub lists, the menu and `sitemap.xml`. GitHub Pages needs about a minute to rebuild afterwards.
 - After moving live pages, resubmit the sitemap in Google Search Console.
+- **Header links to hubs**: in Menus, give a dropdown a URL (e.g. `/seo-studies/`). Its label then links to that page; the arrow (or hovering, with a mouse) opens the list.
+- **Breadcrumbs**: pages with breadcrumbs on show a visible trail (Home / SEO Studies / page) matching their breadcrumb schema. Names come from the menu labels.
+- **Homepage list**: the homepage's "SEO studies" cards update themselves (newest six).
 - Agents that commit pages straight to GitHub should write into the section folder (`seo-studies/<slug>/index.html`, links start with `../../`). A file committed at a URL that now redirects is ignored by the CMS sync and listed in the Activity log.
 
 ## Media

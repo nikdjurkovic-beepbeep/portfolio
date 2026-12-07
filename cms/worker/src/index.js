@@ -738,13 +738,31 @@ route('GET', '/pages/:id', 'pages.read', async c => {
   });
 });
 
-async function breadcrumbTrail(env, p) {
+/** url -> label in the site header menu: breadcrumbs use the short names chosen for the nav. */
+function navLabelsOf(items) {
+  const labels = new Map();
+  const walk = list => (list || []).forEach(it => { if (it.url && it.url.startsWith('/') && !it.url.includes('#') && !labels.has(it.url)) labels.set(it.url, it.label); walk(it.children); });
+  walk(items);
+  return labels;
+}
+async function navLabels(env) { return navLabelsOf(await primaryMenuItems(env)); }
+
+/** Crumb name for a page: its header-menu label, else its title without trailing punctuation ("SERP snippet preview."). */
+const crumbName = (p, labels) => labels?.get(p.url) || String(p.title || p.url).replace(/[\s.:;,]+$/, '');
+
+async function breadcrumbTrail(env, p, labels) {
+  labels = labels || await navLabels(env);
+  const sections = await sectionList(env);
   const trail = [];
   let cur = p; const seen = new Set();
   while (cur && !seen.has(cur.id)) {
     seen.add(cur.id);
-    trail.unshift({ name: cur.title, url: cur.url });
-    cur = cur.parent_id ? await env.DB.prepare('SELECT id, title, url, parent_id FROM pages WHERE id = ?').bind(cur.parent_id).first() : null;
+    trail.unshift({ name: crumbName(cur, labels), url: cur.url });
+    // Parent page, else the hub of the section folder the page sits in (pages committed straight into
+    // /seo-studies/ by an agent have no parent set).
+    const hubId = !cur.parent_id && cur.path ? sectionOfPath(cur.path, sections)?.hub_page_id : null;
+    const next = cur.parent_id || (hubId && hubId !== cur.id ? hubId : null);
+    cur = next ? await env.DB.prepare('SELECT id, title, url, path, parent_id FROM pages WHERE id = ?').bind(next).first() : null;
   }
   if (p.url !== '/') trail.unshift({ name: 'Home', url: '/' });
   return trail;
@@ -876,7 +894,9 @@ async function primaryMenuItems(env) {
 
 async function finalHtml(c, p, html) {
   const seo = safeJson(p.seo, {});
-  let out = H.applySeo(html, p.path, { ...seo, breadcrumbs: Boolean(p.breadcrumbs) }, { trail: await breadcrumbTrail(c.env, p) });
+  const trail = await breadcrumbTrail(c.env, p);
+  let out = H.applySeo(html, p.path, { ...seo, breadcrumbs: Boolean(p.breadcrumbs) }, { trail });
+  out = H.setVisibleBreadcrumbs(out, p.path, p.breadcrumbs && p.url !== '/' ? trail : null);
   out = applyTermsMeta(out, await termsMeta(c.env, p.id));
   const nav = await primaryMenuItems(c.env);
   if (nav) out = H.applyNav(out, p.path, nav);
@@ -916,6 +936,7 @@ async function publishPage(c, p, { force = false, userId } = {}) {
   const sec = sectionOfPath(p.path, sections);
   const rowsAfter = (hubOf || sec) ? (await c.env.DB.prepare('SELECT * FROM pages').all()).results.map(r => (r.id === p.id ? { ...r, ...p, ...after } : r)) : null;
   if (hubOf) html = hubHtmlFor(html, hubOf, p, rowsAfter, await navOrder(c.env));
+  if (!hubOf && H.embeddedSections(html).length) html = H.applyHubEmbeds(html, p.path, embedLists((await c.env.DB.prepare('SELECT * FROM pages').all()).results, sections, await navOrder(c.env)));
   const hubChanges = async () => (sec && !hubOf ? hubRefreshChanges(c, [sec.id], rowsAfter, await gh.tree()) : []);
   let liveSha = p.live_sha;
   let hubUpdates = [];
@@ -1162,6 +1183,8 @@ route('DELETE', '/pages/:id', ['pages.delete_own', 'pages.delete_any'], async c 
 
 const FOLDER_PAGE = /^(?:[^/]+\/)?[^/]+\/index\.html$/;
 
+const hubIds = sections => new Set(sections.map(s => s.hub_page_id).filter(Boolean));
+
 async function sectionList(env) {
   return (await env.DB.prepare("SELECT * FROM terms WHERE taxonomy = 'category' AND section = 1 ORDER BY name").all()).results;
 }
@@ -1192,8 +1215,14 @@ function hubItemsFrom(rows, section, order = new Map()) {
   return rows
     .filter(r => r.id !== section.hub_page_id && r.status === 'published' && r.visibility === 'public' && sectionOfPath(r.path, [section]))
     .sort((a, b) => (a.menu_order - b.menu_order) || (pos(a) - pos(b)) || String(a.title).localeCompare(String(b.title)))
-    .map(r => ({ url: r.url, title: r.title, description: pageDescription(r) }));
+    .map(r => ({ url: r.url, title: r.title, description: pageDescription(r), published_at: r.published_at }));
 }
+
+/** Lists for section embeds (homepage): slug -> { items, cta }. */
+function embedLists(rows, sections, order) {
+  return new Map(sections.map(s => [s.slug, { items: hubItemsFrom(rows, s, order), cta: s.cta }]));
+}
+const embedsAny = (html, slugs) => H.embeddedSections(html).some(x => slugs.includes(x));
 
 function hubHtmlFor(html, section, hubRow, rows, order) {
   return H.applyHubList(html, hubRow.path, { items: hubItemsFrom(rows, section, order), cta: section.cta, name: section.name, description: pageDescription(hubRow) });
@@ -1271,11 +1300,13 @@ async function planMove(c, requests, opts = {}) {
   const db = new Map(); // id -> fields to update
   const setDb = (id, fields) => db.set(id, { ...(db.get(id) || {}), ...fields });
   const linkUpdates = [];
+  const labels = navLabelsOf((await primaryMenuItems(env)) || []);
   const breadcrumbFor = (r, newPath) => {
     const sec = sectionOfPath(newPath, sections);
+    const newUrl = H.urlForPath(newPath);
     const trail = [{ name: 'Home', url: '/' }];
-    if (sec?.hub_page_id && byId.get(sec.hub_page_id)) trail.push({ name: sec.name, url: H.urlForPath(byId.get(sec.hub_page_id).path) });
-    trail.push({ name: r.title, url: H.urlForPath(newPath) });
+    if (sec?.hub_page_id && byId.get(sec.hub_page_id)) { const hubUrl = H.urlForPath(byId.get(sec.hub_page_id).path); trail.push({ name: labels.get(hubUrl) || sec.name, url: hubUrl }); }
+    trail.push({ name: crumbName({ ...r, url: newUrl }, new Map([...labels].map(([u, l]) => [map(u) || u, l]))), url: newUrl });
     return trail;
   };
 
@@ -1285,7 +1316,7 @@ async function planMove(c, requests, opts = {}) {
     const moved = movedIds.has(r.id);
     const rw = html => (html ? MV.rewriteLinks(html, { oldPath, newPath, map }) : { html, changes: 0 });
     const wantCrumbs = moved && (breadcrumbs || r.breadcrumbs);
-    const finish = html => (wantCrumbs && html ? H.setBreadcrumbSchema(html, breadcrumbFor(r, newPath)) : html);
+    const finish = html => (wantCrumbs && html ? H.setBreadcrumbs(html, newPath, breadcrumbFor(r, newPath)) : html);
     if (moved) {
       const sec = sectionOfPath(newPath, sections);
       const oldSec = sectionOfPath(oldPath, sections);
@@ -1366,6 +1397,23 @@ async function planMove(c, requests, opts = {}) {
     else changes.push({ path: hubAfter.path, text: html, expectSha: tree.files.get(hubAfter.path)?.sha ?? null, pageId: hub.id });
     setDb(hub.id, { published_html: html, _live: true, _path: hubAfter.path, ...(isLive ? {} : { status: 'published', draft_html: null, base_sha: null, _publishedNow: true }) });
     hubs.push({ name: s.name, url: hubAfter.url, count: hubItemsFrom(after, s, order).length, published: true, publishedNow: !isLive });
+  }
+
+  // Pages that embed a section list (the homepage's latest studies) follow the move too.
+  const touchedSlugs = sections.filter(x => touched.has(x.id)).map(x => x.slug);
+  if (touchedSlugs.length) {
+    const lists = embedLists(after, sections, order);
+    for (const r of after) {
+      if (!livePublic(r) || hubIds(sections).has(r.id)) continue;
+      const pendingChange = changes.find(ch => ch.path === r.path && !ch.delete);
+      const base = pendingChange?.text ?? db.get(r.id)?.published_html ?? (embedsAny(r.published_html, touchedSlugs) ? (await liveText(rows.find(x => x.id === r.id)))?.text : null);
+      if (!base || !embedsAny(base, touchedSlugs)) continue;
+      const html = H.applyHubEmbeds(base, r.path, lists);
+      if (html === base) continue;
+      if (pendingChange) pendingChange.text = html;
+      else changes.push({ path: r.path, text: html, expectSha: tree.files.get(r.path)?.sha ?? null, pageId: r.id });
+      setDb(r.id, { published_html: html, _live: true, _path: r.path });
+    }
   }
 
   // Redirects (only for URLs that were live).
@@ -1532,6 +1580,17 @@ async function hubRefreshChanges(c, sectionIds, rows, tree) {
     const html = hubHtmlFor(base, s, hub, rows, await navOrder(c.env));
     if (html !== base) out.push({ path: hub.path, text: html, expectSha: entry?.sha ?? undefined, pageId: hub.id });
   }
+  // Pages embedding one of these section lists (the homepage).
+  const slugs = sections.map(s => s.slug);
+  const all = await sectionList(c.env);
+  const lists = embedLists(rows, all, await navOrder(c.env));
+  for (const r of rows) {
+    if (r.status !== 'published' || r.visibility !== 'public' || hubIds(all).has(r.id) || !embedsAny(r.published_html, slugs)) continue;
+    const entry = tree?.files.get(r.path);
+    const base = entry && entry.sha === r.live_sha ? r.published_html : (entry ? await new GitHub(c.env).blobText(entry.sha) : r.published_html);
+    const html = H.applyHubEmbeds(base, r.path, lists);
+    if (html !== base) out.push({ path: r.path, text: html, expectSha: entry?.sha ?? undefined, pageId: r.id });
+  }
   return out;
 }
 
@@ -1551,6 +1610,41 @@ route('POST', '/sections/:id/refresh', 'pages.publish_any', async c => {
   const out = await refreshHubs(c, [intId(c.params.id)]);
   audit(c, 'section.hub_refreshed', c.params.id, out);
   return json({ ok: true, ...out });
+});
+
+/**
+ * Re-render breadcrumbs (JSON-LD + visible trail) on every live page that has breadcrumbs turned on,
+ * from the current hierarchy and menu labels. One commit. Body: { dryRun }.
+ */
+route('POST', '/pages/breadcrumbs', 'pages.publish_any', async c => {
+  const rows = (await c.env.DB.prepare("SELECT * FROM pages WHERE status = 'published' AND visibility = 'public' AND breadcrumbs = 1 AND url != '/'").all()).results;
+  const gh = new GitHub(c.env);
+  const tree = await gh.tree();
+  const labels = await navLabels(c.env);
+  const changes = [];
+  let reads = 0;
+  for (const r of rows) {
+    const entry = tree.files.get(r.path);
+    if (!entry) continue;
+    let base = r.published_html;
+    if (entry.sha !== r.live_sha || !base) { if (++reads > 15) fail(409, 'Several pages changed on GitHub since the last sync. Run "Sync from repository", then try again.'); base = await gh.blobText(entry.sha); }
+    const html = H.setBreadcrumbs(base, r.path, await breadcrumbTrail(c.env, r, labels));
+    if (html !== base) changes.push({ path: r.path, text: html, expectSha: entry.sha, id: r.id, url: r.url, draft: r.draft_html && r.base_sha === r.live_sha ? r.draft_html : null, trail: null });
+  }
+  if (c.body.dryRun || !changes.length) return json({ ok: true, dryRun: Boolean(c.body.dryRun), pages: changes.map(ch => ch.url) });
+  const res = await gh.commit(changes.map(({ path, text, expectSha }) => ({ path, text, expectSha })), `Update breadcrumbs on ${changes.length} pages`, { author: { name: c.user.name, email: c.user.email } });
+  const stmts = [];
+  for (const ch of changes) {
+    stmts.push(c.env.DB.prepare("UPDATE pages SET published_html = ?, live_sha = ?, version = version + 1, updated_at = datetime('now') WHERE id = ?").bind(ch.text, res.files[ch.path] || null, ch.id));
+    if (ch.draft) {
+      const r = rows.find(x => x.id === ch.id);
+      stmts.push(c.env.DB.prepare('UPDATE pages SET draft_html = ?, base_sha = ? WHERE id = ?').bind(H.setBreadcrumbs(ch.draft, r.path, await breadcrumbTrail(c.env, r, labels)), res.files[ch.path] || null, ch.id));
+    }
+  }
+  await c.env.DB.batch(stmts);
+  await bump(c.env, 'content_version');
+  audit(c, 'pages.breadcrumbs_updated', null, { pages: changes.length, commit: res.sha });
+  return json({ ok: true, commit: res.sha, pages: changes.map(ch => ch.url) });
 });
 
 route('GET', '/sections', 'pages.read', async c => {
@@ -1780,7 +1874,8 @@ route('POST', '/menus/:id/publish', 'menus.manage', async c => {
   const changes = [];
   for (const p of pages) {
     if (p.status === 'published' && p.visibility === 'public' && files.has(p.path)) {
-      const text = await gh.blobText(files.get(p.path).sha);
+      const sha = files.get(p.path).sha;
+      const text = sha === p.live_sha && p.published_html ? p.published_html : await gh.blobText(sha); // database copy when it is the live file
       const next = H.applyNav(text, p.path, items);
       if (next !== text) changes.push({ path: p.path, text: next, expectSha: files.get(p.path).sha, id: p.id });
     }
