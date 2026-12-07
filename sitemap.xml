@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nikolaseo.com/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://nikolaseo.com/ai-crawler-access-checker/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/gsc-explorer/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/hreflang-validator/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/http-status-checker/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/redirect-mapping-validator/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/robots-txt-generator/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/schema-markup-generator/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/seo-regex-tester/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://nikolaseo.com/seo-studies/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://nikolaseo.com/seo-studies/canonical-tags/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://nikolaseo.com/seo-studies/crawl-budget/</loc><lastmod>2026-12-07</lastmod></url>
@@ -21,6 +13,15 @@
   <url><loc>https://nikolaseo.com/seo-studies/seo-migrations/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://nikolaseo.com/seo-studies/seo-myths/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://nikolaseo.com/seo-studies/seo-vs-geo-case-study/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://nikolaseo.com/serp-preview/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://nikolaseo.com/xml-sitemap-analyzer/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/ai-crawler-access-checker/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/gsc-explorer/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/hreflang-validator/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/http-status-checker/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/redirect-mapping-validator/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/robots-txt-generator/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/schema-markup-generator/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/seo-regex-tester/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/serp-preview/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://nikolaseo.com/seo-tools/xml-sitemap-analyzer/</loc><lastmod>2026-12-07</lastmod></url>
 </urlset>
