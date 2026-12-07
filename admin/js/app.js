@@ -5,6 +5,7 @@ import { renderRedirects } from './redirects-view.js';
 import { renderMedia } from './media.js';
 import { renderMenus } from './menus.js';
 import { forcedEnrollment, accountPanel } from './mfa.js';
+import { sectionsPanel } from './sections.js';
 
 const root = document.getElementById('root');
 
@@ -394,11 +395,12 @@ async function renderTerms(ws) {
   const editable = can('terms.manage');
   const block = (tax, label) => `<section class="panel"><div class="panel-heading"><h2>${label}</h2></div>
     ${editable ? `<form class="inline-form" data-add="${tax}"><input placeholder="New ${tax} name" required maxlength="80" aria-label="New ${tax}"><button class="button secondary small">Add</button></form>` : ''}
-    <ul class="plain-list">${terms.filter(t => t.taxonomy === tax).map(t => `<li><span><b>${esc(t.name)}</b><small>${esc(t.slug)} · ${t.count} page(s)</small></span>${editable ? `<span><button class="button quiet small" data-rename="${t.id}" data-name="${esc(t.name)}">Rename</button><button class="button quiet small danger-text" data-del="${t.id}">Delete</button></span>` : ''}</li>`).join('') || '<li class="muted">None yet.</li>'}</ul></section>`;
-  ws.innerHTML = `${pageHeading('STRUCTURE', 'Categories & tags', 'Assign them to pages in the editor. On articles they are output as <code>article:section</code> and <code>article:tag</code> meta tags.')}<div class="two-col">${block('category', 'Categories')}${block('tag', 'Tags')}</div>`;
+    <ul class="plain-list">${terms.filter(t => t.taxonomy === tax && !t.section).map(t => `<li><span><b>${esc(t.name)}</b><small>${esc(t.slug)} · ${t.count} page(s)</small></span>${editable ? `<span><button class="button quiet small" data-rename="${t.id}" data-name="${esc(t.name)}">Rename</button><button class="button quiet small danger-text" data-del="${t.id}">Delete</button></span>` : ''}</li>`).join('') || '<li class="muted">None yet.</li>'}</ul></section>`;
+  ws.innerHTML = `${pageHeading('STRUCTURE', 'Categories & tags', 'Sections group pages under a hub URL. Categories and tags are assigned in the editor; on articles they are output as <code>article:section</code> and <code>article:tag</code> meta tags.')}<div id="sectionsPanel"></div><div class="two-col">${block('category', 'Categories')}${block('tag', 'Tags')}</div>`;
+  sectionsPanel(ws.querySelector('#sectionsPanel'), () => route()).catch(toastError);
   ws.querySelectorAll('[data-add]').forEach(f => f.addEventListener('submit', async e => { e.preventDefault(); try { await api('POST', '/terms', { taxonomy: f.dataset.add, name: f.querySelector('input').value }); route(); } catch (err) { toastError(err); } }));
   ws.addEventListener('click', async e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || b.closest('#sectionsPanel')) return;
     try {
       if (b.dataset.rename) { const name = prompt('New name', b.dataset.name); if (name) { await api('PATCH', `/terms/${b.dataset.rename}`, { name }); route(); } }
       if (b.dataset.del && await confirmDialog('Delete term?', 'It will be removed from all pages (takes effect on their next publish).', { danger: true, confirmLabel: 'Delete' })) { await api('DELETE', `/terms/${b.dataset.del}`); route(); }

@@ -2,6 +2,7 @@
 import { state, can, esc, api, toast, toastError, modal, confirmDialog, fmtDate, fmtAgo, statePill, action, getLinkTargets, clearLinkTargets, debounce } from './core.js';
 import { editorConfig } from './editor-config.js';
 import { openMediaPicker } from './media.js';
+import { editorSectionPanel } from './sections.js';
 
 let guard = null;
 export async function leaveEditorGuard() { return guard ? guard() : true; }
@@ -39,7 +40,7 @@ export async function renderEditor(ws, id) {
   const live = ['published', 'private', 'password'].includes(page.state);
 
   const parentOptions = pages.filter(p => p.id !== page.id && p.state !== 'trash').map(p => `<option value="${p.id}" ${p.id === page.parent_id ? 'selected' : ''}>${esc(p.title)} (${esc(p.url)})</option>`).join('');
-  const termBoxes = tax => terms.filter(t => t.taxonomy === tax).map(t => `<label class="check"><input type="checkbox" data-term="${t.id}" ${pageTerms.some(x => x.id === t.id) ? 'checked' : ''} ${readOnly ? 'disabled' : ''}> ${esc(t.name)}</label>`).join('') || `<p class="hint">No ${tax === 'category' ? 'categories' : 'tags'} yet. <a href="#/terms">Add some</a>.</p>`;
+  const termBoxes = tax => terms.filter(t => t.taxonomy === tax && !t.section).map(t => `<label class="check"><input type="checkbox" data-term="${t.id}" ${pageTerms.some(x => x.id === t.id) ? 'checked' : ''} ${readOnly ? 'disabled' : ''}> ${esc(t.name)}</label>`).join('') || `<p class="hint">No ${tax === 'category' ? 'categories' : 'tags'} yet. <a href="#/terms">Add some</a>.</p>`;
   const adv = perm.seoAdvanced ? '' : 'disabled title="Requires the seo.advanced permission"';
   const slug = page.url === '/' ? '' : page.url.replace(/\/$/, '').split('/').pop().replace(/\.html?$/, '');
 
@@ -133,6 +134,7 @@ export async function renderEditor(ws, id) {
           <div class="field"><label for="parentSel">Parent page</label><select id="parentSel" ${readOnly ? 'disabled' : ''}><option value="">— None —</option>${parentOptions}</select><small class="hint">Used for breadcrumbs and the page tree. The URL does not change.</small></div>
           <div class="field narrow"><label for="menuOrder">Order</label><input id="menuOrder" type="number" value="${page.menu_order}" ${readOnly ? 'disabled' : ''}></div>
         </section>
+        <section class="panel" id="sectionPanel"></section>
         <section class="panel"><h3>Categories</h3>${termBoxes('category')}<h3>Tags</h3>${termBoxes('tag')}</section>
         <section class="panel"><dl class="kv compact"><dt>Layout</dt><dd>${esc(regions.template)}</dd><dt>File</dt><dd><code>${esc(page.path)}</code></dd><dt>Created</dt><dd>${fmtDate(page.created_at)}</dd><dt>Version</dt><dd id="verLabel">${version}</dd></dl></section>
       </div>
@@ -148,6 +150,12 @@ export async function renderEditor(ws, id) {
   ws.querySelectorAll('.editor-main input, .editor-main textarea, [data-panel="seo"] input, [data-panel="seo"] textarea, [data-panel="seo"] select, [data-panel="page"] input, [data-panel="page"] select').forEach(el => {
     if (['schedAt', 'slugIn', 'pagePw'].includes(el.id)) return;
     el.addEventListener('input', markDirty); el.addEventListener('change', markDirty);
+  });
+  // Section picker (moves the page to another URL folder; never part of the draft).
+  editorSectionPanel($('#sectionPanel'), page, {
+    readOnly: readOnly || !perm.edit,
+    canMove: () => { if (dirty) { toast('Save your draft first: moving the page uses its saved versions.', 'error'); return false; } return true; },
+    onMoved: () => location.reload()
   });
   const beforeUnload = e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', beforeUnload);

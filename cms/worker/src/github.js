@@ -84,17 +84,29 @@ export class GitHub {
         }
       }
       const entries = [];
+      let inline = false;
       for (const c of changes) {
         if (c.delete) { if (files.has(c.path)) entries.push({ path: c.path, mode: '100644', type: 'blob', sha: null }); continue; }
-        let sha = c.sha;
-        if (!sha) {
-          const blob = await this.req(`/repos/${this.repo}/git/blobs`, { method: 'POST', body: JSON.stringify(c.base64 !== undefined ? { content: c.base64, encoding: 'base64' } : { content: c.text, encoding: 'utf-8' }) });
-          sha = blob.sha;
+        if (c.sha) { entries.push({ path: c.path, mode: '100644', type: 'blob', sha: c.sha }); continue; }
+        if (c.base64 === undefined) {
+          // Text goes inline in the tree request: one API call however many files change.
+          // (The Workers free plan allows ~50 outgoing requests per invocation.)
+          entries.push({ path: c.path, mode: '100644', type: 'blob', content: c.text });
+          inline = true;
+          continue;
         }
-        entries.push({ path: c.path, mode: '100644', type: 'blob', sha });
+        const blob = await this.req(`/repos/${this.repo}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: c.base64, encoding: 'base64' }) });
+        entries.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.sha });
       }
       if (!entries.length) return { sha: head, files: {} };
       const tree = await this.req(`/repos/${this.repo}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: treeSha, tree: entries }) });
+      let blobShas = null;
+      if (inline) {
+        // Inline entries have no sha until GitHub creates them: read them back from the new tree.
+        const full = await this.req(`/repos/${this.repo}/git/trees/${tree.sha}?recursive=1`);
+        blobShas = new Map(full.tree.filter(i => i.type === 'blob').map(i => [i.path, i.sha]));
+        for (const e of entries) if (e.content !== undefined) e.sha = blobShas.get(e.path) || null;
+      }
       const body = { message, tree: tree.sha, parents: [head] };
       if (author?.email) body.author = { name: author.name || author.email, email: author.email, date: new Date().toISOString() };
       const commit = await this.req(`/repos/${this.repo}/git/commits`, { method: 'POST', body: JSON.stringify(body) });

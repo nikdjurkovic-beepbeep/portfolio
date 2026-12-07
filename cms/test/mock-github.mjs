@@ -13,6 +13,7 @@ const trees = new Map();   // sha -> Map(path -> blobSha)
 const commits = new Map(); // sha -> { tree, parent, message }
 let head;
 const log = [];
+let requests = 0; // GitHub API calls made by the Worker (free plan: ~50 per invocation)
 
 const sha = buf => crypto.createHash('sha1').update(buf).digest('hex');
 function putBlob(buf) { const s = sha(Buffer.concat([Buffer.from(`blob ${buf.length}\0`), buf])); blobs.set(s, buf); return s; }
@@ -40,6 +41,7 @@ http.createServer(async (req, res) => {
   if (req.headers.authorization !== 'Bearer test-token') return send(res, 401, { message: 'Bad credentials' });
   const u = new URL(req.url, 'http://x');
   const p = u.pathname.replace(/^\/repos\/[^/]+\/[^/]+/, '');
+  if (!p.startsWith('/_')) requests++;
   let m;
   if (req.method === 'GET' && p === '/git/ref/heads/main') return send(res, 200, { object: { sha: head } });
   if (req.method === 'GET' && (m = p.match(/^\/git\/commits\/(\w+)$/))) { const c = commits.get(m[1]); return c ? send(res, 200, { sha: m[1], tree: { sha: c.tree } }) : send(res, 404, {}); }
@@ -51,7 +53,11 @@ http.createServer(async (req, res) => {
   if (req.method === 'POST' && p === '/git/blobs') { const b = await body(req); return send(res, 201, { sha: putBlob(Buffer.from(b.content, b.encoding === 'base64' ? 'base64' : 'utf8')) }); }
   if (req.method === 'POST' && p === '/git/trees') {
     const b = await body(req); const base = new Map(trees.get(b.base_tree));
-    for (const e of b.tree) { if (e.sha === null) base.delete(e.path); else { if (!blobs.has(e.sha)) return send(res, 422, { message: 'bad sha' }); base.set(e.path, e.sha); } }
+    for (const e of b.tree) {
+      if (e.sha === null) base.delete(e.path);
+      else if (typeof e.content === 'string') base.set(e.path, putBlob(Buffer.from(e.content, 'utf8'))); // inline text, like GitHub
+      else { if (!blobs.has(e.sha)) return send(res, 422, { message: 'bad sha' }); base.set(e.path, e.sha); }
+    }
     return send(res, 201, { sha: putTree(base) });
   }
   if (req.method === 'POST' && p === '/git/commits') { const b = await body(req); const s = sha(Buffer.from(JSON.stringify(b) + Math.random())); commits.set(s, { tree: b.tree, parent: b.parents[0], message: b.message }); return send(res, 201, { sha: s }); }
@@ -61,7 +67,7 @@ http.createServer(async (req, res) => {
     head = b.sha; log.push(c.message); return send(res, 200, { object: { sha: head } });
   }
   // test helpers
-  if (req.method === 'GET' && p === '/_log') return send(res, 200, { log, head });
+  if (req.method === 'GET' && p === '/_log') return send(res, 200, { log, head, requests });
   if (req.method === 'POST' && p === '/_external-commit') { // simulate someone committing directly to main
     const b = await body(req); const t = new Map(trees.get(commits.get(head).tree));
     t.set(b.path, putBlob(Buffer.from(b.text))); const ts = putTree(t); const s = sha(Buffer.from(`ext${Math.random()}`));

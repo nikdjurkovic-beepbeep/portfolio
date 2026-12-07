@@ -215,7 +215,7 @@ export function readSeo(html, path) {
   const doc = parse(html);
   const meta = (sel, attr = 'content') => doc.querySelector(sel)?.getAttribute(attr) || '';
   const robots = meta('meta[name="robots"]').toLowerCase();
-  const jsonld = [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(s => !s.hasAttribute('data-cms-breadcrumbs')).map(s => s.textContent.trim());
+  const jsonld = [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(s => !s.hasAttribute('data-cms-breadcrumbs') && !s.hasAttribute('data-cms-hub-schema')).map(s => s.textContent.trim());
   return {
     title: doc.querySelector('title')?.textContent.trim() || '',
     description: meta('meta[name="description"]'),
@@ -301,7 +301,7 @@ export function applySeo(html, path, seo, ctx = {}) {
   if (seo.twitterImage !== undefined) upsertMeta(doc, 'twitter:image', 'name', seo.twitterImage);
 
   if (seo.schema !== undefined) {
-    head.querySelectorAll('script[type="application/ld+json"]:not([data-cms-breadcrumbs])').forEach(s => s.remove());
+    head.querySelectorAll('script[type="application/ld+json"]:not([data-cms-breadcrumbs]):not([data-cms-hub-schema])').forEach(s => s.remove());
     for (const block of splitJsonLd(seo.schema)) appendHead(doc, `<script type="application/ld+json">${block.replace(/<\//g, '<\\/')}</script>`);
   }
   head.querySelectorAll('script[data-cms-breadcrumbs]').forEach(s => s.remove());
@@ -484,4 +484,102 @@ export function newArticleHtml(templateHtml, { slug, title, description, parentP
     const d2 = parse(out); updateToc(d2, d2.querySelector('article.article')); out = serialize(d2);
   }
   return { path, html: out };
+}
+
+/* ---------------------------------------------------------- Hub pages ---- */
+
+/**
+ * Section hub pages (/<section>/) list every page in the section as cards. The list lives in
+ * <section data-cms-hub data-cms-protect>, which the editor shows as a preserved block, and is
+ * rebuilt by the CMS whenever a page joins, leaves or changes. The intro around it is ordinary
+ * editable content. A CollectionPage/ItemList JSON-LD block (data-cms-hub-schema) mirrors the list.
+ */
+export function hubPathFor(slug) { return `${slug}/index.html`; }
+
+export function renderHubCards(items, hubPath, cta) {
+  if (!items.length) return '<p class="hub-empty">No pages in this section yet.</p>';
+  const cards = items.map(it => {
+    const hubUrl = urlForPath(hubPath);
+    const href = it.url.startsWith(hubUrl) && it.url !== hubUrl ? it.url.slice(hubUrl.length) : (`${depthPrefix(hubPath)}${it.url.replace(/^\//, '')}` || './');
+    return `<a class="tool-card" href="${escapeAttr(href)}"><h3>${escapeText(it.title)}</h3>${it.description ? `<p>${escapeText(it.description)}</p>` : ''}<span class="card-link">${escapeText(cta || 'Read more →')}</span></a>`;
+  }).join('');
+  return `<div class="tool-cards">${cards}</div>`;
+}
+
+export function hubSchema({ name, description, url, items }) {
+  return {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name, description: description || undefined, url: `${SITE}${url}`,
+    mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: `${SITE}${it.url}` })) }
+  };
+}
+
+/** Rebuild the card list and its ItemList schema in a hub page. Returns the page unchanged if it has no list. */
+export function applyHubList(html, hubPath, { items, cta, name, description }) {
+  const doc = parse(html);
+  const list = doc.querySelector('[data-cms-hub]');
+  if (!list) return html;
+  list.innerHTML = renderHubCards(items, hubPath, cta);
+  doc.head.querySelectorAll('script[data-cms-hub-schema]').forEach(s => s.remove());
+  const json = JSON.stringify(hubSchema({ name, description, url: urlForPath(hubPath), items })).replace(/</g, '\\u003c');
+  appendHead(doc, `<script type="application/ld+json" data-cms-hub-schema>${json}</script>`);
+  return serialize(doc);
+}
+
+/** True when the page is a hub (has the managed list). */
+export function isHub(html) { return /\sdata-cms-hub[\s=>]/.test(html || ''); }
+
+/**
+ * New hub page built from a top-level page of the site (same depth, so its relative links work):
+ * keeps the header, footer and shared scripts, replaces the head metadata and main content.
+ */
+export function newHubHtml(templateHtml, { slug, name, description, intro }) {
+  const path = hubPathFor(slug);
+  const url = `${SITE}${urlForPath(path)}`;
+  const doc = parse(templateHtml);
+  const head = doc.head;
+  head.querySelectorAll('script[type="application/ld+json"], meta[property^="og:"], meta[name^="twitter:"], meta[property^="article:"], style, meta[name="robots"]').forEach(el => el.remove());
+  doc.querySelector('title').textContent = `${name} | NikolaSEO`;
+  let desc = head.querySelector('meta[name="description"]');
+  if (!desc) { appendHead(doc, '<meta name="description" content="">'); desc = head.querySelector('meta[name="description"]'); }
+  desc.setAttribute('content', description || '');
+  let canonical = head.querySelector('link[rel="canonical"]');
+  if (!canonical) { appendHead(doc, '<link rel="canonical" href="">'); canonical = head.querySelector('link[rel="canonical"]'); }
+  canonical.setAttribute('href', url);
+  appendHead(doc, [
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="NikolaSEO">',
+    `<meta property="og:title" content="${escapeAttr(name)}">`,
+    `<meta property="og:description" content="${escapeAttr(description || '')}">`,
+    `<meta property="og:url" content="${escapeAttr(url)}">`,
+    `<meta property="og:image" content="${SITE}/nikolaseo-og.png">`,
+    '<meta name="twitter:card" content="summary_large_image">'
+  ].join('\n'));
+  // Only the site chrome of the template stays: header, main, footer and shared scripts (src="../nav.js").
+  [...doc.body.children].forEach(el => { if (!['HEADER', 'MAIN', 'FOOTER'].includes(el.tagName) && !(el.tagName === 'SCRIPT' && el.getAttribute('src'))) el.remove(); });
+  doc.querySelectorAll('header nav [aria-current]').forEach(a => a.removeAttribute('aria-current'));
+  doc.querySelectorAll('header nav summary.active').forEach(s => s.removeAttribute('class'));
+  const main = doc.querySelector('main');
+  main.innerHTML = `<div class="wrap">`
+    + `<section class="hero"><div class="eyebrow">NikolaSEO</div><h1>${escapeText(name)}</h1>${description ? `<p class="lead">${escapeText(description)}</p>` : ''}</section>`
+    + `<div class="hub-intro intro">${intro || ''}</div>`
+    + `<section class="hub-list" data-cms-hub="${escapeAttr(slug)}" data-cms-protect aria-label="${escapeAttr(name)}"></section>`
+    + `</div>`;
+  const html = serialize(doc).replace(/<head>[\s\S]*?<\/head>/i, h => h.replace(/\n\s*\n+/g, '\n')).replace(/<body>[\s\S]*<\/body>/i, b => b.replace(/\n\s*\n+/g, '\n'));
+  return { path, html };
+}
+
+/**
+ * Replace the CMS breadcrumb JSON-LD block of a page (trail: [{ name, url }]); none when trail is empty.
+ * String-based, so the rest of the file stays byte-for-byte as it was.
+ */
+export function setBreadcrumbSchema(html, trail) {
+  let out = html.replace(/[ \t]*<script[^>]*\sdata-cms-breadcrumbs[^>]*>[\s\S]*?<\/script>\r?\n?/gi, '');
+  if (trail?.length) {
+    const block = `<script type="application/ld+json" data-cms-breadcrumbs>${JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: trail.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: `${SITE}${item.url}` }))
+    }).replace(/</g, '\\u003c')}</script>`;
+    out = out.replace(/<\/head>/i, `${block}\n</head>`);
+  }
+  return out;
 }
