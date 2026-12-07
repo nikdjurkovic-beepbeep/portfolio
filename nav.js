@@ -32,13 +32,21 @@
   if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     menus.forEach(menu => {
       let timer;
+      let openedByHover = false;
       menu.addEventListener('mouseenter', () => {
         clearTimeout(timer);
         menus.forEach(other => { if (other !== menu) other.open = false; });
+        if (!menu.open) openedByHover = true;
         menu.open = true;
       });
+      // Hover already opened the list: a click on the arrow should not close it again.
+      menu.querySelector('summary')?.addEventListener('click', e => {
+        if (e.target.closest('a')) return; // the label links to the hub
+        if (openedByHover && menu.open) e.preventDefault();
+        openedByHover = false;
+      });
       menu.addEventListener('mouseleave', () => {
-        timer = setTimeout(() => { if (!menu.contains(document.activeElement)) menu.open = false; }, 200);
+        timer = setTimeout(() => { if (!menu.contains(document.activeElement)) { menu.open = false; openedByHover = false; } }, 200);
       });
     });
   }
