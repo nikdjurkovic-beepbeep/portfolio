@@ -54,6 +54,17 @@ Click inside a link to edit or remove it.
 - JSON-LD schema with validation and an Article template.
 - Redirects that point to this page.
 
+## Sections (category hubs)
+
+**Categories & tags → Sections.** A section owns a URL folder: its hub page is `/seo-studies/`, and its pages live at `/seo-studies/<page>/`. The hub lists every page in the section and keeps that list up to date by itself.
+
+- **New section**: name, URL folder (fixed once created), hub description, card link text and intro. The hub page is created as a draft; edit it like any page.
+- **Add pages… / Remove…**: pick pages, then **Preview changes**. The preview shows every old → new URL, the redirects that will be added or re-pointed, the hubs, and the pages whose links change. Nothing happens until you confirm.
+- A page can also be moved from the editor: **Page** tab → **Section**.
+- What a move does, in one commit: moves the page folder (with its images), rewrites links to it on every page, adds 301s from the old URL and its files, updates the hub lists, the menu and `sitemap.xml`. GitHub Pages needs about a minute to rebuild afterwards.
+- After moving live pages, resubmit the sitemap in Google Search Console.
+- Agents that commit pages straight to GitHub should write into the section folder (`seo-studies/<slug>/index.html`, links start with `../../`). A file committed at a URL that now redirects is ignored by the CMS sync and listed in the Activity log.
+
 ## Media
 
 Upload images and documents (drag and drop, up to 10 MB). JPEG/PNG can be converted to WebP automatically. Each file can have a title, alt text, caption and collection.

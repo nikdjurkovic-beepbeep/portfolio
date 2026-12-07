@@ -4,6 +4,7 @@ import * as R from '../../../admin/js/shared/redirects.js';
 import * as H from './html.js';
 import * as A from './auth.js';
 import { GitHub } from './github.js';
+import * as MV from './move.js';
 import * as M from './mfa.js';
 
 class HttpError extends Error {
@@ -580,10 +581,14 @@ async function syncPages(env, userId) {
   const htmlPaths = [...files.keys()].filter(p => /\.html?$/i.test(p) && !EXCLUDE_PAGE(p));
   const existing = new Map((await env.DB.prepare('SELECT id, path, title, status, visibility, live_sha FROM pages').all()).results.map(p => [p.path, p]));
   const retitle = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'sync_rev'").first())?.value !== SYNC_REV;
-  const added = [], updated = [], missing = [], retitled = [];
+  const added = [], updated = [], missing = [], retitled = [], shadowed = [];
+  // A file at a URL that an active redirect sends elsewhere (e.g. an agent re-committing a page at
+  // its old address after a move) is never imported: visitors cannot reach it and it must not enter the sitemap.
+  const live = R.compile((await env.DB.prepare('SELECT * FROM redirects WHERE active = 1').all()).results.map(ruleRowToJs));
   for (const path of htmlPaths) {
     const sha = files.get(path).sha;
     const row = existing.get(path);
+    if (!row && R.match(live, `${H.SITE}${H.urlForPath(path)}`)) { shadowed.push(path); continue; }
     if (row && row.live_sha === sha) {
       if (retitle) {
         const title = pageTitle(H.parse(await gh.blobText(sha)), path);
@@ -618,9 +623,11 @@ async function syncPages(env, userId) {
     }
   }
   const setSetting = (key, value) => env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(key, value);
-  await env.DB.batch([setSetting('repo_head_synced', head), setSetting('sync_rev', SYNC_REV)]);
+  const sections = await sectionList(env);
+  const hubsDirty = [...added, ...updated, ...missing].some(path => sectionOfPath(path, sections));
+  await env.DB.batch([setSetting('repo_head_synced', head), setSetting('sync_rev', SYNC_REV), ...(hubsDirty ? [setSetting('hubs_dirty', '1')] : [])]);
   if (added.length || updated.length || missing.length || retitled.length) await bump(env, 'content_version');
-  return { added, updated, missing, retitled };
+  return { added, updated, missing, retitled, shadowed };
 }
 
 route('POST', '/pages/sync', 'pages.edit_any', async c => {
@@ -642,6 +649,7 @@ async function autoSyncPages(env) {
     if (out.added.length || out.updated.length || out.missing.length || out.retitled.length) {
       await log(env, null, 'pages.auto_sync', null, { added: out.added, updated: out.updated, missing: out.missing, retitled: out.retitled.length });
     }
+    if (out.shadowed.length) await log(env, null, 'pages.sync_skipped_redirected', null, { paths: out.shadowed, reason: 'An active redirect sends these URLs elsewhere (usually a page that moved). Update the agent that commits them to use the new folder.' }, 'warning');
   }
   await syncMenuFromSite(env, head);
   return out;
@@ -765,7 +773,11 @@ function cleanSeo(input = {}, c, existing = {}) {
 
 async function termsMeta(env, id) {
   const terms = await pageTerms(env, id);
-  return { categories: terms.filter(t => t.taxonomy === 'category').map(t => t.name), tags: terms.filter(t => t.taxonomy === 'tag').map(t => t.name) };
+  const page = await env.DB.prepare('SELECT path FROM pages WHERE id = ?').bind(id).first();
+  const sec = page ? sectionOfPath(page.path, await sectionList(env)) : null;
+  const categories = terms.filter(t => t.taxonomy === 'category' && !t.section).map(t => t.name);
+  if (sec) categories.unshift(sec.name);
+  return { categories, tags: terms.filter(t => t.taxonomy === 'tag').map(t => t.name) };
 }
 
 function applyTermsMeta(html, terms) {
@@ -828,7 +840,7 @@ async function setTerms(c, pageId, ids) {
   const clean = [...new Set(ids.map(Number).filter(Number.isInteger))].slice(0, 50);
   await c.env.DB.batch([
     c.env.DB.prepare('DELETE FROM page_terms WHERE page_id = ?').bind(pageId),
-    ...clean.map(t => c.env.DB.prepare('INSERT OR IGNORE INTO page_terms (page_id, term_id) SELECT ?, id FROM terms WHERE id = ?').bind(pageId, t))
+    ...clean.map(t => c.env.DB.prepare('INSERT OR IGNORE INTO page_terms (page_id, term_id) SELECT ?, id FROM terms WHERE id = ? AND section = 0').bind(pageId, t))
   ]);
 }
 
@@ -871,10 +883,11 @@ async function finalHtml(c, p, html) {
   return out;
 }
 
-async function sitemapText(env, overrides = new Map()) {
+async function sitemapText(env, overrides = new Map(), { sync = true } = {}) {
   // Pages committed straight to GitHub (e.g. by the writer agent) must be known before the
-  // sitemap is rebuilt, or a CMS publish would drop them from it.
-  await autoSyncPages(env);
+  // sitemap is rebuilt, or a CMS publish would drop them from it. (A page move has just read
+  // the repository itself and passes sync: false.)
+  if (sync) await autoSyncPages(env);
   const rows = (await env.DB.prepare("SELECT id, url, status, visibility, sitemap, seo, published_at, updated_at FROM pages").all()).results;
   const entries = [];
   for (const r0 of rows) {
@@ -894,24 +907,38 @@ async function publishPage(c, p, { force = false, userId } = {}) {
   const live = p.draft_html ? null : await liveHtml(c, p);
   let source = p.draft_html || live?.html;
   if (!source) fail(409, 'Nothing to publish.');
-  const html = await finalHtml(c, p, source);
+  let html = await finalHtml(c, p, source);
   const today = sqlNow();
   const after = { status: 'published', updated_at: today, published_at: p.published_at || today };
+  // Section hubs: a hub keeps its list current; a page in a section updates its hub's card.
+  const sections = await sectionList(c.env);
+  const hubOf = sections.find(s => s.hub_page_id === p.id);
+  const sec = sectionOfPath(p.path, sections);
+  const rowsAfter = (hubOf || sec) ? (await c.env.DB.prepare('SELECT * FROM pages').all()).results.map(r => (r.id === p.id ? { ...r, ...p, ...after } : r)) : null;
+  if (hubOf) html = hubHtmlFor(html, hubOf, p, rowsAfter, await navOrder(c.env));
+  const hubChanges = async () => (sec && !hubOf ? hubRefreshChanges(c, [sec.id], rowsAfter, await gh.tree()) : []);
   let liveSha = p.live_sha;
+  let hubUpdates = [];
   if (p.visibility === 'public') {
     const expect = force ? undefined : (p.draft_html ? (p.base_sha ?? null) : (live?.sha ?? null));
     const changes = [{ path: p.path, text: html, expectSha: expect }];
+    hubUpdates = await hubChanges();
+    changes.push(...hubUpdates);
     changes.push({ path: 'sitemap.xml', text: await sitemapText(c.env, new Map([[p.id, after]])) });
-    const result = await gh.commit(changes, `Publish ${p.url}: ${p.title}`.slice(0, 120), { author: c.user ? { name: c.user.name, email: c.user.email } : undefined });
+    const result = await gh.commit(changes.map(({ pageId, ...ch }) => ch), `Publish ${p.url}: ${p.title}`.slice(0, 120), { author: c.user ? { name: c.user.name, email: c.user.email } : undefined });
     liveSha = result.files[p.path];
+    hubUpdates = hubUpdates.map(h => ({ ...h, sha: result.files[h.path] }));
   } else {
     // Private / password pages never live in the public repository.
     const { files } = await gh.tree();
     if (files.has(p.path)) {
-      await gh.commit([{ path: p.path, delete: true }, { path: 'sitemap.xml', text: await sitemapText(c.env, new Map([[p.id, { ...after, visibility: p.visibility }]])) }], `Remove ${p.url} from public site (${p.visibility})`);
+      hubUpdates = await hubChanges();
+      const result = await gh.commit([{ path: p.path, delete: true }, ...hubUpdates.map(({ pageId, ...ch }) => ch), { path: 'sitemap.xml', text: await sitemapText(c.env, new Map([[p.id, { ...after, visibility: p.visibility }]])) }], `Remove ${p.url} from public site (${p.visibility})`);
+      hubUpdates = hubUpdates.map(h => ({ ...h, sha: result.files[h.path] }));
     }
     liveSha = null;
   }
+  if (hubUpdates.length) await c.env.DB.batch(hubUpdates.map(h => c.env.DB.prepare('UPDATE pages SET published_html = ?, live_sha = ? WHERE id = ?').bind(h.text, h.sha || null, h.pageId)));
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE pages SET status = 'published', draft_html = NULL, base_sha = NULL, published_html = ?, live_sha = ?, published_at = COALESCE(published_at, ?), scheduled_at = NULL, version = version + 1, modified_by = ?, updated_at = datetime('now') WHERE id = ?")
       .bind(html, liveSha, today, userId ?? c.user?.id ?? null, p.id),
@@ -965,6 +992,13 @@ async function runScheduled(env) {
     }
   }
   try { await autoSyncPages(env); } catch (e) { await log(env, null, 'pages.auto_sync_failed', null, { message: e.message }, 'warning'); }
+  try {
+    if ((await env.DB.prepare("SELECT value FROM settings WHERE key = 'hubs_dirty'").first())?.value === '1') {
+      await env.DB.prepare("UPDATE settings SET value = '0' WHERE key = 'hubs_dirty'").run();
+      const out = await refreshHubs(c, null, 'Update section hub pages (pages changed on GitHub)');
+      if (out.updated.length) await log(env, null, 'section.hubs_auto_refreshed', null, out);
+    }
+  } catch (e) { await log(env, null, 'section.hub_refresh_failed', null, { message: e.message }, 'warning'); }
   await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('cron_last_run', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(nowIso()).run();
   return due.length;
 }
@@ -985,7 +1019,10 @@ async function unpublish(c, p, statusAfter = 'draft') {
     const { files } = await gh.tree();
     const changes = [{ path: 'sitemap.xml', text: await sitemapText(c.env, new Map([[p.id, { status: statusAfter }]])) }];
     if (files.has(p.path)) changes.unshift({ path: p.path, delete: true });
-    await gh.commit(changes, `Unpublish ${p.url}`);
+    const sec = sectionOfPath(p.path, await sectionList(c.env));
+    const hubUpdates = sec ? await hubRefreshChanges(c, [sec.id], (await c.env.DB.prepare('SELECT * FROM pages').all()).results.map(r => (r.id === p.id ? { ...r, status: statusAfter } : r)), { files }) : [];
+    const result = await gh.commit([...changes, ...hubUpdates.map(({ pageId, ...ch }) => ch)], `Unpublish ${p.url}`);
+    if (hubUpdates.length) await c.env.DB.batch(hubUpdates.map(h => c.env.DB.prepare('UPDATE pages SET published_html = ?, live_sha = ? WHERE id = ?').bind(h.text, result.files[h.path] || null, h.pageId)));
   }
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE pages SET status = ?, trashed_from = CASE WHEN ? = 'trash' THEN status ELSE trashed_from END, draft_html = ?, live_sha = NULL, base_sha = NULL, scheduled_at = NULL, version = version + 1, modified_by = ?, updated_at = datetime('now') WHERE id = ?").bind(statusAfter, statusAfter, draft, c.user.id, p.id),
@@ -1117,6 +1154,313 @@ route('DELETE', '/pages/:id', ['pages.delete_own', 'pages.delete_any'], async c 
   return json({ ok: true });
 });
 
+/* ---------------------------------------------------------- Page moves ---- */
+// One engine for every URL change: slug renames and section (category hub) moves.
+// It plans the whole change first (dry run = the plan), then makes ONE commit:
+// moved folders, every page whose links point at a moved URL, hub lists and the sitemap.
+// Redirects, menus and the database follow only after the commit succeeds.
+
+const FOLDER_PAGE = /^(?:[^/]+\/)?[^/]+\/index\.html$/;
+
+async function sectionList(env) {
+  return (await env.DB.prepare("SELECT * FROM terms WHERE taxonomy = 'category' AND section = 1 ORDER BY name").all()).results;
+}
+
+/** The section a page path belongs to (seo-studies/x/index.html -> seo-studies), or null. */
+function sectionOfPath(path, sections) {
+  const m = String(path).match(/^([^/]+)\/[^/]+\/index\.html$/);
+  return m ? sections.find(s => s.slug === m[1]) || null : null;
+}
+
+function pageDescription(p) {
+  const seo = safeJson(p.seo, {});
+  return str(seo.description, 400);
+}
+
+/** url -> position in the site header menu, so hub cards follow the order chosen for the nav. */
+function navOrderOf(items) {
+  const order = new Map();
+  const walk = list => (list || []).forEach(it => { if (it.url && !order.has(it.url)) order.set(it.url.split('#')[0], order.size); walk(it.children); });
+  walk(items);
+  return order;
+}
+async function navOrder(env) { return navOrderOf(await primaryMenuItems(env)); }
+
+/** Cards for a hub: published public pages directly inside the section folder; page order field, then header menu order, then title. */
+function hubItemsFrom(rows, section, order = new Map()) {
+  const pos = r => (order.has(r.url) ? order.get(r.url) : 1e6);
+  return rows
+    .filter(r => r.id !== section.hub_page_id && r.status === 'published' && r.visibility === 'public' && sectionOfPath(r.path, [section]))
+    .sort((a, b) => (a.menu_order - b.menu_order) || (pos(a) - pos(b)) || String(a.title).localeCompare(String(b.title)))
+    .map(r => ({ url: r.url, title: r.title, description: pageDescription(r) }));
+}
+
+function hubHtmlFor(html, section, hubRow, rows, order) {
+  return H.applyHubList(html, hubRow.path, { items: hubItemsFrom(rows, section, order), cta: section.cta, name: section.name, description: pageDescription(hubRow) });
+}
+
+/**
+ * Plan moving pages. requests: [{ id, newPath }] (folder pages move with everything inside their folder).
+ * opts: { redirects = true, breadcrumbs = false, publishHubs = true, reason }
+ */
+async function planMove(c, requests, opts = {}) {
+  const { redirects: makeRedirects = true, breadcrumbs = false, publishHubs = true } = opts;
+  const env = c.env;
+  const rows = (await env.DB.prepare('SELECT * FROM pages').all()).results;
+  const byId = new Map(rows.map(r => [r.id, r]));
+  const sections = await sectionList(env);
+  const moves = []; // { row, oldPath, newPath, oldUrl, newUrl, isDir, children: [row] }
+  const warnings = [];
+  for (const req of requests) {
+    const row = byId.get(req.id);
+    if (!row) fail(404, `Page #${req.id} not found.`);
+    if (row.status === 'trash') fail(409, `"${row.title}" is in the trash.`);
+    if (row.url === '/') fail(422, 'The homepage URL cannot change.');
+    if (!canEdit(c, row)) fail(403, `You cannot edit "${row.title}".`);
+    if (row.status === 'published' && !canPublish(c, row)) fail(403, `Changing the URL of the live page "${row.title}" requires publish permission.`);
+    if (req.newPath === row.path) continue;
+    const isDir = /\/index\.html$/.test(row.path);
+    if (isDir !== /\/index\.html$/.test(req.newPath)) fail(422, 'A folder page can only move to another folder.');
+    moves.push({ row, oldPath: row.path, newPath: req.newPath, oldUrl: row.url, newUrl: H.urlForPath(req.newPath), isDir, children: [] });
+  }
+  if (!moves.length) return { empty: true, moves: [] };
+  // Child pages nested in a moved folder move with it.
+  for (const m of moves) {
+    if (!m.isDir) continue;
+    const oldDir = m.oldPath.replace(/index\.html$/, '');
+    m.children = rows.filter(r => r.id !== m.row.id && r.path.startsWith(oldDir));
+  }
+  const movedIds = new Set(moves.flatMap(m => [m.row.id, ...m.children.map(ch => ch.id)]));
+  const newPathOf = new Map();
+  for (const m of moves) {
+    newPathOf.set(m.row.id, m.newPath);
+    const oldDir = m.oldPath.replace(/index\.html$/, ''); const newDir = m.newPath.replace(/index\.html$/, '');
+    for (const ch of m.children) newPathOf.set(ch.id, newDir + ch.path.slice(oldDir.length));
+  }
+  // Clashes with pages that stay where they are.
+  const finalPaths = new Map(rows.map(r => [r.id, newPathOf.get(r.id) || r.path]));
+  const seen = new Map();
+  for (const [id, path] of finalPaths) {
+    const prev = seen.get(path);
+    if (prev !== undefined) fail(409, `${H.urlForPath(path)} would be used by two pages ("${byId.get(prev).title}" and "${byId.get(id).title}").`);
+    seen.set(path, id);
+  }
+  const map = MV.urlMapper(moves.map(m => ({ from: m.oldUrl, to: m.newUrl })));
+  const livePublic = r => r.status === 'published' && r.visibility === 'public';
+
+  // Repository state: one tree read. Page HTML comes from the database when it matches the live file.
+  const anyLive = rows.some(livePublic);
+  const gh = anyLive ? new GitHub(env) : null;
+  const tree = gh ? await gh.tree() : { files: new Map() };
+  for (const m of moves) {
+    if (!m.isDir) continue;
+    const newDir = m.newPath.replace(/index\.html$/, '');
+    const taken = [...tree.files.keys()].find(f => f.startsWith(newDir) && !moves.some(o => o.isDir && f.startsWith(o.oldPath.replace(/index\.html$/, ''))));
+    if (taken) fail(409, `The folder /${newDir} already contains files (${taken}). Choose another URL.`);
+  }
+  let blobReads = 0;
+  const liveText = async r => {
+    const entry = tree.files.get(r.path);
+    if (!entry) return null;
+    if (entry.sha === r.live_sha && r.published_html) return { text: r.published_html, sha: entry.sha };
+    if (++blobReads > 15) fail(409, 'Several pages changed on GitHub since the last sync. Run "Sync from repository" on the Pages screen, then try again.');
+    return { text: await gh.blobText(entry.sha), sha: entry.sha };
+  };
+
+  const changes = []; // GitHub commit
+  const db = new Map(); // id -> fields to update
+  const setDb = (id, fields) => db.set(id, { ...(db.get(id) || {}), ...fields });
+  const linkUpdates = [];
+  const breadcrumbFor = (r, newPath) => {
+    const sec = sectionOfPath(newPath, sections);
+    const trail = [{ name: 'Home', url: '/' }];
+    if (sec?.hub_page_id && byId.get(sec.hub_page_id)) trail.push({ name: sec.name, url: H.urlForPath(byId.get(sec.hub_page_id).path) });
+    trail.push({ name: r.title, url: H.urlForPath(newPath) });
+    return trail;
+  };
+
+  for (const r of rows) {
+    if (r.status === 'trash') continue;
+    const oldPath = r.path; const newPath = newPathOf.get(r.id) || r.path;
+    const moved = movedIds.has(r.id);
+    const rw = html => (html ? MV.rewriteLinks(html, { oldPath, newPath, map }) : { html, changes: 0 });
+    const wantCrumbs = moved && (breadcrumbs || r.breadcrumbs);
+    const finish = html => (wantCrumbs && html ? H.setBreadcrumbSchema(html, breadcrumbFor(r, newPath)) : html);
+    if (moved) {
+      const sec = sectionOfPath(newPath, sections);
+      const oldSec = sectionOfPath(oldPath, sections);
+      const fields = { path: newPath, url: H.urlForPath(newPath), seo: MV.rewriteLinks(r.seo || '{}', { oldPath, newPath, map }).html };
+      if (sec?.hub_page_id) fields.parent_id = sec.hub_page_id;
+      else if (oldSec && r.parent_id === oldSec.hub_page_id) fields.parent_id = null;
+      if (breadcrumbs) fields.breadcrumbs = 1;
+      setDb(r.id, fields);
+    }
+    if (r.draft_html) { const d = rw(r.draft_html); if (d.changes || wantCrumbs) setDb(r.id, { draft_html: finish(d.html) }); }
+    if (livePublic(r)) {
+      const live = await liveText(r);
+      if (!live) { if (moved) warnings.push(`${r.url} is marked live but its file is missing on GitHub; only its database record moves.`); continue; }
+      const out = rw(live.text);
+      const text = finish(out.html);
+      if (moved) {
+        changes.push({ path: newPath, text, expectSha: tree.files.get(newPath)?.sha ?? null, pageId: r.id });
+        changes.push({ path: oldPath, delete: true, expectSha: live.sha });
+      } else if (text !== live.text) {
+        changes.push({ path: oldPath, text, expectSha: live.sha, pageId: r.id });
+        linkUpdates.push(r.url);
+      }
+      if (moved || text !== live.text) setDb(r.id, { published_html: text, _live: true, _path: newPath, _rebase: Boolean(r.draft_html && r.base_sha && r.base_sha === r.live_sha) });
+    } else if (r.published_html) {
+      const out = rw(r.published_html);
+      if (out.changes || wantCrumbs) setDb(r.id, { published_html: finish(out.html) });
+    }
+  }
+  // Other files in moved folders (images, downloads): same blob, new path.
+  for (const m of moves) {
+    if (!m.isDir) continue;
+    const oldDir = m.oldPath.replace(/index\.html$/, ''); const newDir = m.newPath.replace(/index\.html$/, '');
+    for (const [f, entry] of tree.files) {
+      if (!f.startsWith(oldDir) || changes.some(ch => ch.path === f)) continue;
+      if (/\.html?$/i.test(f) && rows.some(r => r.path === f)) continue; // pages handled above
+      changes.push({ path: newDir + f.slice(oldDir.length), sha: entry.sha });
+      changes.push({ path: f, delete: true, expectSha: entry.sha });
+    }
+  }
+
+  // Menus: links follow the move (pending menu edits are kept).
+  const menus = (await env.DB.prepare('SELECT * FROM menus').all()).results;
+  const fixItems = items => items.map(it => ({ ...it, url: it.url && it.url.startsWith('/') ? (() => { const [p, h] = it.url.split('#'); const n = map(p); return n ? `${n}${h !== undefined ? `#${h}` : ''}` : it.url; })() : it.url, children: fixItems(it.children || []) }));
+  const menuUpdates = [];
+  for (const mm of menus) {
+    const items = JSON.stringify(fixItems(safeJson(mm.items, [])));
+    const published = mm.published_items ? JSON.stringify(fixItems(safeJson(mm.published_items, []))) : null;
+    if (items !== mm.items || published !== mm.published_items) menuUpdates.push({ id: mm.id, name: mm.name, items, published });
+  }
+
+  const primary = menus.find(mm => mm.location === 'primary');
+  const primaryAfter = primary ? (menuUpdates.find(u => u.id === primary.id)?.published ?? primary.published_items) : null;
+  const order = navOrderOf(safeJson(primaryAfter, []));
+
+  // Hubs of every section that gains or loses pages.
+  const after = rows.map(r => ({ ...r, ...(db.get(r.id) || {}), path: finalPaths.get(r.id), url: H.urlForPath(finalPaths.get(r.id)) }));
+  const touched = new Set();
+  for (const m of moves) for (const p of [m.oldPath, m.newPath]) { const s = sectionOfPath(p, sections); if (s) touched.add(s.id); }
+  const hubs = [];
+  for (const s of sections.filter(x => touched.has(x.id))) {
+    const hub = s.hub_page_id && byId.get(s.hub_page_id);
+    if (!hub || hub.status === 'trash') { warnings.push(`Section "${s.name}" has no hub page, so no list was updated.`); continue; }
+    const hubAfter = after.find(r => r.id === hub.id);
+    const isLive = livePublic(hub);
+    if (!isLive && !(publishHubs && hub.visibility === 'public')) { hubs.push({ name: s.name, url: hubAfter.url, count: hubItemsFrom(after, s, order).length, published: false }); continue; }
+    let base;
+    const pending = db.get(hub.id);
+    if (isLive) base = pending?.published_html || (await liveText(hub))?.text;
+    else {
+      // Header nav comes from the menu as it was before the move, so links are rewritten after it is applied.
+      const src = hub.draft_html || hub.published_html || '';
+      base = src ? MV.rewriteLinks(await finalHtml(c, hub, src), { oldPath: hub.path, newPath: hubAfter.path, map }).html : '';
+    }
+    if (!base) { warnings.push(`The hub page of "${s.name}" has no content yet.`); continue; }
+    const html = hubHtmlFor(base, s, hubAfter, after, order);
+    const existing = changes.find(ch => ch.path === hubAfter.path && !ch.delete);
+    if (existing) existing.text = html;
+    else changes.push({ path: hubAfter.path, text: html, expectSha: tree.files.get(hubAfter.path)?.sha ?? null, pageId: hub.id });
+    setDb(hub.id, { published_html: html, _live: true, _path: hubAfter.path, ...(isLive ? {} : { status: 'published', draft_html: null, base_sha: null, _publishedNow: true }) });
+    hubs.push({ name: s.name, url: hubAfter.url, count: hubItemsFrom(after, s, order).length, published: true, publishedNow: !isLive });
+  }
+
+  // Redirects (only for URLs that were live).
+  const rules = await allRedirects(env);
+  const add = [], retarget = [], remove = [];
+  const wasLive = m => m.row.status === 'published';
+  if (makeRedirects) {
+    for (const m of moves.filter(wasLive)) {
+      const note = `URL change of page #${m.row.id} (${opts.reason || 'moved'})`;
+      add.push({ source: m.oldUrl, target: m.newUrl, code: 301, match: 'exact', notes: note });
+      if (m.isDir) add.push({ source: `${m.oldUrl}*`, target: `${m.newUrl}*`, code: 301, match: 'wildcard', notes: `${note}: files in the folder` });
+    }
+  }
+  const newKeys = new Set(add.map(a => R.sourceKey(R.coerceRule(a))));
+  for (const r of rules) {
+    // A rule that would send a page's new URL elsewhere (e.g. moving a page back) must go, or the page is unreachable.
+    const one = R.compile([{ ...r, active: true }], { trusted: true });
+    const hitsNew = moves.some(m => R.match(one, `${H.SITE}${m.newUrl}`));
+    if (hitsNew || newKeys.has(r.source_key)) { remove.push({ id: r.id, source: r.source, target: r.target }); continue; }
+    const t = MV.retarget(r.target, map);
+    if (t) retarget.push({ id: r.id, source: r.source, from: r.target, to: t });
+  }
+  // Loop and chain check on the resulting rule set.
+  if (add.length || retarget.length || remove.length) {
+    const finalRules = rules.filter(r => !remove.some(x => x.id === r.id)).map(r => { const t = retarget.find(x => x.id === r.id); return t ? { ...r, target: t.to } : r; })
+      .concat(add.map((a, i) => R.coerceRule({ ...a, id: 1e9 + i, active: true })));
+    for (const m of moves.filter(wasLive)) {
+      const tr = R.trace(finalRules, `${H.SITE}${m.oldUrl}`);
+      if (tr.loop) fail(409, `The redirects would loop for ${m.oldUrl}. Check the redirect manager.`);
+      if (makeRedirects && tr.final !== `${H.SITE}${m.newUrl}`) warnings.push(`${m.oldUrl} would end at ${tr.final}, not ${m.newUrl}. Check the redirect manager for a rule that takes priority.`);
+      else if (tr.hops.length > 1) warnings.push(`${m.oldUrl} reaches ${m.newUrl} through ${tr.hops.length} redirects.`);
+    }
+  }
+
+  // Sitemap from the post-move state.
+  if (changes.length) {
+    // Built from the final state: new URLs, rewritten SEO (canonical) and hubs published by this move.
+    const overrides = new Map(rows.map(r => {
+      const f = db.get(r.id) || {};
+      return [r.id, { url: H.urlForPath(finalPaths.get(r.id)), status: f.status || r.status, seo: f.seo || r.seo, updated_at: (movedIds.has(r.id) || f._publishedNow) ? sqlNow() : r.updated_at }];
+    }));
+    changes.push({ path: 'sitemap.xml', text: await sitemapText(env, overrides, { sync: false }), expectSha: tree.files.get('sitemap.xml')?.sha ?? null });
+  }
+
+  return {
+    moves: moves.map(m => ({ id: m.row.id, title: m.row.title, from: m.oldUrl, to: m.newUrl, live: wasLive(m), children: m.children.map(ch => ch.url) })),
+    hubs, warnings,
+    linksUpdatedOn: linkUpdates,
+    files: changes.filter(ch => !ch.delete).length,
+    redirects: { add, retarget, remove },
+    menus: menuUpdates.map(m => m.name),
+    githubCalls: { treeRead: gh ? 3 : 0, blobReads, commit: changes.length ? 7 : 0 },
+    _int: { changes, db, add, retarget, remove, menuUpdates, movedIds, newPathOf, moves }
+  };
+}
+
+async function executeMove(c, plan, message) {
+  const env = c.env;
+  const { changes, db, add, retarget, remove, menuUpdates } = plan._int;
+  let res = { files: {} };
+  if (changes.length) {
+    res = await new GitHub(env).commit(changes.map(({ pageId, ...ch }) => ch), message.slice(0, 120), { author: c.user ? { name: c.user.name, email: c.user.email } : undefined });
+  }
+  const stmts = [];
+  const shaFor = path => res.files[path] || null;
+  for (const [id, f] of db) {
+    const sets = []; const vals = [];
+    const put = (col, v) => { sets.push(`${col} = ?`); vals.push(v); };
+    for (const col of ['path', 'url', 'seo', 'parent_id', 'breadcrumbs', 'draft_html', 'published_html', 'status', 'base_sha']) if (f[col] !== undefined) put(col, f[col]);
+    if (f._live) put('live_sha', shaFor(f._path));
+    if (f._live && f._rebase && f.base_sha === undefined) put('base_sha', shaFor(f._path)); // the draft was based on the live file, which just changed with the move
+    if (f._publishedNow) { sets.push("published_at = COALESCE(published_at, datetime('now'))"); }
+    sets.push('version = version + 1', "updated_at = datetime('now')");
+    stmts.push(env.DB.prepare(`UPDATE pages SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id));
+    if (f._publishedNow) stmts.push(env.DB.prepare("INSERT INTO revisions (page_id, kind, title, html, seo, user_id) SELECT id, 'publish', title, ?, seo, ? FROM pages WHERE id = ?").bind(f.published_html, c.user?.id ?? null, id));
+  }
+  for (const m of menuUpdates) stmts.push(env.DB.prepare("UPDATE menus SET items = ?, published_items = ?, updated_at = datetime('now') WHERE id = ?").bind(m.items, m.published, m.id));
+  if (stmts.length) await env.DB.batch(stmts);
+  const created = [];
+  if (add.length || retarget.length || remove.length) {
+    await backupRedirects(c, `Before page move: ${message}`.slice(0, 200));
+    const rs = [];
+    for (const r of remove) rs.push(env.DB.prepare('DELETE FROM redirects WHERE id = ?').bind(r.id));
+    for (const r of retarget) rs.push(env.DB.prepare("UPDATE redirects SET target = ?, notes = TRIM(notes || ' (target updated by page move)'), updated_at = datetime('now') WHERE id = ?").bind(r.to, r.id));
+    if (rs.length) await env.DB.batch(rs);
+    for (const a of add) created.push(await insertRedirect(c, a));
+    await bump(env, 'redirects_version');
+  }
+  await bump(env, 'content_version');
+  return { commit: res.sha || null, redirectsCreated: created.map(r => r.id) };
+}
+
+/** Public view of a plan (drops internals). */
+const planView = plan => { const { _int, ...view } = plan; return view; };
+
 route('POST', '/pages/:id/slug', ['pages.edit_any', 'pages.publish_any', 'pages.edit_own'], async c => {
   const p = await getPage(c, c.params.id, 'edit');
   if (p.url === '/') fail(422, 'The homepage URL cannot change.');
@@ -1127,57 +1471,100 @@ route('POST', '/pages/:id/slug', ['pages.edit_any', 'pages.publish_any', 'pages.
   const ext = isDir ? '' : (p.path.match(/\.html?$/i)?.[0] || '.html');
   const newPath = isDir ? `${parentDir}${slug}/index.html` : `${parentDir}${slug}${ext}`;
   if (newPath === p.path) return json({ ok: true, url: p.url });
-  const newUrl = H.urlForPath(newPath);
-  if (await c.env.DB.prepare('SELECT id FROM pages WHERE path = ? OR url = ?').bind(newPath, newUrl).first()) fail(409, 'Another page already uses that URL.');
   if (c.body.createRedirect && !c.caps.has('redirects.manage')) fail(403, 'Your role cannot create redirects. Ask an administrator.');
-  const oldDir = isDir ? p.path.replace(/index\.html$/, '') : null;
-  const newDir = isDir ? newPath.replace(/index\.html$/, '') : null;
-  const rewrite = h => (h ? h.split(`${H.SITE}${p.url}`).join(`${H.SITE}${newUrl}`) : h);
-  const children = isDir ? (await c.env.DB.prepare('SELECT * FROM pages WHERE path LIKE ? AND id != ?').bind(`${oldDir}%`, p.id).all()).results : [];
-  if (p.status === 'published' && p.visibility === 'public') {
-    if (!canPublish(c, p)) fail(403, 'Changing the URL of a live page requires publish permission.');
-    const gh = new GitHub(c.env);
-    const { files } = await gh.tree();
-    const changes = [];
-    const moved = isDir ? [...files.keys()].filter(f => f.startsWith(oldDir)) : [p.path];
-    for (const f of moved) {
-      const target = isDir ? newDir + f.slice(oldDir.length) : newPath;
-      if (/\.html?$/i.test(f)) changes.push({ path: target, text: rewrite(await gh.blobText(files.get(f).sha)) });
-      else changes.push({ path: target, sha: files.get(f).sha });
-      changes.push({ path: f, delete: true, expectSha: files.get(f).sha });
-    }
-    await c.env.DB.prepare("UPDATE pages SET path = ?, url = ?, published_html = ?, draft_html = ?, seo = ?, updated_at = datetime('now'), version = version + 1 WHERE id = ?")
-      .bind(newPath, newUrl, rewrite(p.published_html), rewrite(p.draft_html), rewrite(p.seo), p.id).run();
-    for (const ch of children) {
-      const cp = newDir + ch.path.slice(oldDir.length);
-      await c.env.DB.prepare('UPDATE pages SET path = ?, url = ? WHERE id = ?').bind(cp, H.urlForPath(cp), ch.id).run();
-    }
-    changes.push({ path: 'sitemap.xml', text: await sitemapText(c.env) });
-    const res = await gh.commit(changes, `Move ${p.url} to ${newUrl}`);
-    await c.env.DB.prepare('UPDATE pages SET live_sha = ? WHERE id = ?').bind(res.files[newPath] || null, p.id).run();
-    for (const ch of children) {
-      const cp = newDir + ch.path.slice(oldDir.length);
-      if (res.files[cp]) await c.env.DB.prepare('UPDATE pages SET live_sha = ? WHERE id = ?').bind(res.files[cp], ch.id).run();
-    }
-  } else {
-    await c.env.DB.prepare("UPDATE pages SET path = ?, url = ?, published_html = ?, draft_html = ?, seo = ?, updated_at = datetime('now'), version = version + 1 WHERE id = ?")
-      .bind(newPath, newUrl, rewrite(p.published_html), rewrite(p.draft_html), rewrite(p.seo), p.id).run();
+  const plan = await planMove(c, [{ id: p.id, newPath }], { redirects: Boolean(c.body.createRedirect), reason: 'slug changed' });
+  if (c.body.dryRun) return json({ ok: true, dryRun: true, plan: planView(plan) });
+  const out = await executeMove(c, plan, `Move ${p.url} to ${H.urlForPath(newPath)}`);
+  const newUrl = H.urlForPath(newPath);
+  const redirect = out.redirectsCreated.length ? await c.env.DB.prepare('SELECT * FROM redirects WHERE id = ?').bind(out.redirectsCreated[0]).first() : null;
+  audit(c, 'page.url_changed', p.url, { to: newUrl, redirect: redirect?.id, linksUpdatedOn: plan.linksUpdatedOn.length });
+  const primary = await c.env.DB.prepare("SELECT items, published_items FROM menus WHERE location = 'primary'").first();
+  return json({ ok: true, url: newUrl, redirect, menuNeedsPublish: Boolean(primary && primary.items !== primary.published_items), plan: planView(plan) });
+});
+
+/* ------------------------------------------------------------ Sections ---- */
+
+function sectionTargetPath(c, row, sectionId, sections) {
+  if (!FOLDER_PAGE.test(row.path)) fail(422, `"${row.title}" is not a folder-style page (/name/), so it cannot join a section.`);
+  if (sections.some(s => s.hub_page_id === row.id)) fail(422, `"${row.title}" is a section hub page.`);
+  const current = sectionOfPath(row.path, sections);
+  if (row.path.split('/').length === 3 && !current) fail(422, `"${row.title}" is nested under another page (${row.url}). Move it to the top level first.`);
+  if (sectionId === null) return MV.sectionPath(row.path, null);
+  const s = sections.find(x => x.id === sectionId);
+  if (!s) fail(404, 'Section not found.');
+  return MV.sectionPath(row.path, s.slug);
+}
+
+/**
+ * Move pages into or out of sections. Body: { moves: [{ page_id, section_id|null }], dryRun, breadcrumbs }.
+ * section_id null = back to the site root.
+ */
+route('POST', '/sections/move', ['pages.edit_any', 'pages.publish_any'], async c => {
+  const list = Array.isArray(c.body.moves) ? c.body.moves.slice(0, 200) : [];
+  if (!list.length) fail(422, 'Choose at least one page.');
+  const sections = await sectionList(c.env);
+  const requests = [];
+  for (const m of list) {
+    const row = await getPage(c, m.page_id, 'edit');
+    const sid = m.section_id === null || m.section_id === undefined || m.section_id === '' ? null : intId(m.section_id);
+    requests.push({ id: row.id, newPath: sectionTargetPath(c, row, sid, sections) });
   }
-  let redirect = null;
-  if (c.body.createRedirect && p.status === 'published') {
-    redirect = await insertRedirect(c, { source: p.url, target: newUrl, code: 301, notes: `URL change of page #${p.id}` });
+  const live = (await Promise.all(requests.map(r => c.env.DB.prepare('SELECT status FROM pages WHERE id = ?').bind(r.id).first()))).some(r => r.status === 'published');
+  if (live && !c.caps.has('redirects.manage')) fail(403, 'Moving live pages creates 301 redirects. Your role cannot manage redirects.');
+  const plan = await planMove(c, requests, { breadcrumbs: Boolean(c.body.breadcrumbs), publishHubs: c.body.publishHubs !== false, reason: 'section change' });
+  if (plan.empty) return json({ ok: true, dryRun: Boolean(c.body.dryRun), plan: { moves: [], hubs: [], warnings: ['Nothing to move: the pages are already there.'] } });
+  if (c.body.dryRun) return json({ ok: true, dryRun: true, plan: planView(plan) });
+  const out = await executeMove(c, plan, plan.moves.length === 1 ? `Move ${plan.moves[0].from} to ${plan.moves[0].to}` : `Move ${plan.moves.length} pages between sections`);
+  audit(c, 'pages.section_move', null, { moves: plan.moves.map(m => `${m.from} -> ${m.to}`), commit: out.commit, redirects: out.redirectsCreated.length });
+  return json({ ok: true, ...out, plan: planView(plan) });
+});
+
+/** Rebuild the card list on section hubs (after pages change outside a move). Returns commit changes, or commits when `commit`. */
+async function hubRefreshChanges(c, sectionIds, rows, tree) {
+  const sections = (await sectionList(c.env)).filter(s => !sectionIds || sectionIds.includes(s.id));
+  const out = [];
+  for (const s of sections) {
+    const hub = s.hub_page_id && rows.find(r => r.id === s.hub_page_id);
+    if (!hub || hub.status !== 'published' || hub.visibility !== 'public') continue;
+    const entry = tree?.files.get(hub.path);
+    const base = entry && entry.sha === hub.live_sha ? hub.published_html : (entry ? await new GitHub(c.env).blobText(entry.sha) : hub.published_html);
+    if (!base) continue;
+    const html = hubHtmlFor(base, s, hub, rows, await navOrder(c.env));
+    if (html !== base) out.push({ path: hub.path, text: html, expectSha: entry?.sha ?? undefined, pageId: hub.id });
   }
-  // Keep the primary menu pointing at the new URL.
-  const menus = (await c.env.DB.prepare('SELECT * FROM menus').all()).results;
-  let menuNeedsPublish = false;
-  for (const m of menus) {
-    const fix = items => items.map(it => ({ ...it, url: it.url === p.url ? newUrl : it.url, children: fix(it.children || []) }));
-    const items = JSON.stringify(fix(safeJson(m.items, [])));
-    if (items !== m.items) { await c.env.DB.prepare('UPDATE menus SET items = ? WHERE id = ?').bind(items, m.id).run(); if (m.location === 'primary') menuNeedsPublish = true; }
-  }
+  return out;
+}
+
+async function refreshHubs(c, sectionIds, message = 'Update section hub pages') {
+  const rows = (await c.env.DB.prepare('SELECT * FROM pages').all()).results;
+  const gh = new GitHub(c.env);
+  const tree = await gh.tree();
+  const changes = await hubRefreshChanges(c, sectionIds, rows, tree);
+  if (!changes.length) return { updated: [] };
+  const res = await gh.commit(changes.map(({ pageId, ...ch }) => ch), message);
+  await c.env.DB.batch(changes.map(ch => c.env.DB.prepare('UPDATE pages SET published_html = ?, live_sha = ? WHERE id = ?').bind(ch.text, res.files[ch.path] || null, ch.pageId)));
   await bump(c.env, 'content_version');
-  audit(c, 'page.url_changed', p.url, { to: newUrl, redirect: redirect?.id });
-  return json({ ok: true, url: newUrl, redirect, menuNeedsPublish });
+  return { updated: changes.map(ch => ch.path) };
+}
+
+route('POST', '/sections/:id/refresh', 'pages.publish_any', async c => {
+  const out = await refreshHubs(c, [intId(c.params.id)]);
+  audit(c, 'section.hub_refreshed', c.params.id, out);
+  return json({ ok: true, ...out });
+});
+
+route('GET', '/sections', 'pages.read', async c => {
+  const sections = await sectionList(c.env);
+  const rows = (await c.env.DB.prepare(`SELECT ${PAGE_LIST_COLS} FROM pages p LEFT JOIN users u ON u.id = p.author_id LEFT JOIN users m ON m.id = p.modified_by WHERE p.status != 'trash' ORDER BY p.url`).all()).results;
+  const hubIds = new Set(sections.map(s => s.hub_page_id));
+  return json({
+    sections: sections.map(s => {
+      const hub = rows.find(r => r.id === s.hub_page_id) || null;
+      return { ...s, url: `/${s.slug}/`, hub: hub && { id: hub.id, url: hub.url, state: pageState(hub) }, pages: rows.filter(r => r.id !== s.hub_page_id && sectionOfPath(r.path, [s])).map(r => ({ id: r.id, title: r.title, url: r.url, state: pageState(r) })) };
+    }),
+    // Pages that can join a section: top-level folder pages that are not hubs.
+    candidates: rows.filter(r => /^[^/]+\/index\.html$/.test(r.path) && !hubIds.has(r.id)).map(r => ({ id: r.id, title: r.title, url: r.url, state: pageState(r), section: sectionOfPath(r.path, sections)?.id || null }))
+  });
 });
 
 route('GET', '/pages/:id/preview', 'pages.read', async c => {
@@ -1225,25 +1612,84 @@ route('POST', '/revisions/:rid/restore', ['pages.edit_own', 'pages.edit_any'], a
 
 /* ------------------------------------------------------------- Terms ---- */
 
-route('GET', '/terms', 'pages.read', async c => json({ terms: (await c.env.DB.prepare('SELECT t.*, (SELECT COUNT(*) FROM page_terms pt WHERE pt.term_id = t.id) AS count FROM terms t ORDER BY taxonomy, name').all()).results }));
+route('GET', '/terms', 'pages.read', async c => {
+  const terms = (await c.env.DB.prepare('SELECT t.*, (SELECT COUNT(*) FROM page_terms pt WHERE pt.term_id = t.id) AS count FROM terms t ORDER BY taxonomy, name').all()).results;
+  const sections = terms.filter(t => t.section);
+  if (sections.length) {
+    const rows = (await c.env.DB.prepare("SELECT id, path, status, visibility FROM pages WHERE status != 'trash'").all()).results;
+    for (const t of sections) {
+      t.count = rows.filter(r => r.id !== t.hub_page_id && sectionOfPath(r.path, [t])).length;
+      const hub = rows.find(r => r.id === t.hub_page_id);
+      t.hub = hub ? { id: hub.id, state: pageState(hub) } : null;
+    }
+  }
+  return json({ terms });
+});
+
 route('POST', '/terms', 'terms.manage', async c => {
-  const taxonomy = c.body.taxonomy === 'tag' ? 'tag' : 'category';
+  const section = Boolean(c.body.section);
+  const taxonomy = section ? 'category' : (c.body.taxonomy === 'tag' ? 'tag' : 'category');
   const name = str(c.body.name, 80);
   if (!name) fail(422, 'Enter a name.');
   const slug = H.slugify(c.body.slug || name);
-  try {
+  if (await c.env.DB.prepare('SELECT id FROM terms WHERE taxonomy = ? AND slug = ?').bind(taxonomy, slug).first()) fail(409, `A ${taxonomy} with that slug already exists.`);
+  if (!section) {
     const r = await c.env.DB.prepare('INSERT INTO terms (taxonomy, name, slug) VALUES (?,?,?)').bind(taxonomy, name, slug).run();
+    audit(c, 'term.created', name, { taxonomy });
     return json({ id: r.meta.last_row_id }, 201);
-  } catch { fail(409, `A ${taxonomy} with that slug already exists.`); }
+  }
+  // A section owns the URL folder /<slug>/ and gets a hub page there (created as a draft).
+  if (!c.caps.has('pages.create')) fail(403, 'Creating a section creates its hub page. Your role cannot create pages.');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) fail(422, 'Use lowercase letters, numbers and hyphens for the section URL.');
+  const hubPath = H.hubPathFor(slug);
+  const hubUrl = H.urlForPath(hubPath);
+  const existing = await c.env.DB.prepare('SELECT * FROM pages WHERE path = ? OR url = ?').bind(hubPath, hubUrl).first();
+  if (existing && !H.isHub(existing.draft_html || existing.published_html)) fail(409, `${hubUrl} is already used by the page "${existing.title}". Choose another section URL.`);
+  const clash = await c.env.DB.prepare("SELECT title, url FROM pages WHERE path LIKE ? AND status != 'trash' AND path != ?").bind(`${slug}/%`, hubPath).first();
+  if (clash && !existing) fail(409, `Pages already live under /${slug}/ (${clash.url}). Choose another section URL.`);
+  const redirected = R.match(R.compile((await c.env.DB.prepare('SELECT * FROM redirects WHERE active = 1').all()).results.map(ruleRowToJs)), `${H.SITE}${hubUrl}`);
+  if (redirected) fail(409, `An active redirect (${redirected.rule.source}) sends ${hubUrl} elsewhere. Change that rule first.`);
+  let hubId = existing?.id;
+  if (!hubId) {
+    const tpl = await c.env.DB.prepare("SELECT COALESCE(published_html, draft_html) AS html FROM pages WHERE status != 'trash' AND path GLOB '*/index.html' AND path NOT GLOB '*/*/index.html' AND (published_html IS NOT NULL OR draft_html IS NOT NULL) AND template = 'article' ORDER BY (path = 'seo-vs-geo-case-study/index.html') DESC, id LIMIT 1").first();
+    if (!tpl?.html) fail(409, 'No page is available to build the hub from. Run "Sync from repository" first.');
+    const intro = c.caps.has('unfiltered_html') ? String(c.body.intro || '') : H.sanitizeFragment(String(c.body.intro || ''));
+    const { path, html } = H.newHubHtml(tpl.html, { slug, name, description: str(c.body.description, 300), intro: intro.slice(0, 20000) });
+    const seo = H.readSeo(html, path);
+    const r = await c.env.DB.prepare("INSERT INTO pages (path, url, title, template, status, visibility, author_id, modified_by, draft_html, seo, sitemap, breadcrumbs) VALUES (?,?,?, 'basic', 'draft', 'public', ?, ?, ?, ?, 1, 1)")
+      .bind(path, hubUrl, name, c.user.id, c.user.id, html, JSON.stringify(seo)).run();
+    hubId = r.meta.last_row_id;
+  }
+  const r = await c.env.DB.prepare('INSERT INTO terms (taxonomy, name, slug, section, hub_page_id, cta) VALUES (?,?,?,1,?,?)').bind('category', name, slug, hubId, str(c.body.cta, 40)).run();
+  audit(c, 'section.created', hubUrl, { name, hub: hubId });
+  return json({ id: r.meta.last_row_id, hubPageId: hubId, url: hubUrl, note: 'The hub page was created as a draft. Edit its intro, then publish it, or let the first page move publish it.' }, 201);
 });
+
 route('PATCH', '/terms/:id', 'terms.manage', async c => {
-  const name = str(c.body.name, 80); if (!name) fail(422, 'Enter a name.');
-  await c.env.DB.prepare('UPDATE terms SET name = ?, slug = ? WHERE id = ?').bind(name, H.slugify(c.body.slug || name), intId(c.params.id)).run();
+  const t = await c.env.DB.prepare('SELECT * FROM terms WHERE id = ?').bind(intId(c.params.id)).first();
+  if (!t) fail(404, 'Not found.');
+  const name = c.body.name === undefined ? t.name : str(c.body.name, 80);
+  if (!name) fail(422, 'Enter a name.');
+  if (t.section) {
+    if (c.body.slug !== undefined && H.slugify(c.body.slug) !== t.slug) fail(422, `The section URL /${t.slug}/ cannot be changed here: every page in it would move. Create a new section and move the pages instead.`);
+    await c.env.DB.prepare('UPDATE terms SET name = ?, cta = ? WHERE id = ?').bind(name, c.body.cta === undefined ? t.cta : str(c.body.cta, 40), t.id).run();
+    audit(c, 'section.updated', t.slug, { name });
+    return json({ ok: true, note: 'Saved. The hub list shows the new text the next time the hub or a page in it is published, or use “Refresh hub”.' });
+  }
+  await c.env.DB.prepare('UPDATE terms SET name = ?, slug = ? WHERE id = ?').bind(name, H.slugify(c.body.slug || name), t.id).run();
   return json({ ok: true });
 });
+
 route('DELETE', '/terms/:id', 'terms.manage', async c => {
-  await c.env.DB.prepare('DELETE FROM terms WHERE id = ?').bind(intId(c.params.id)).run();
-  return json({ ok: true });
+  const t = await c.env.DB.prepare('SELECT * FROM terms WHERE id = ?').bind(intId(c.params.id)).first();
+  if (!t) return json({ ok: true });
+  if (t.section) {
+    const inside = (await c.env.DB.prepare("SELECT id, path FROM pages WHERE status != 'trash'").all()).results.filter(r => r.id !== t.hub_page_id && sectionOfPath(r.path, [t]));
+    if (inside.length) fail(409, `Move the ${inside.length} page(s) out of this section first.`);
+  }
+  await c.env.DB.prepare('DELETE FROM terms WHERE id = ?').bind(t.id).run();
+  audit(c, t.section ? 'section.deleted' : 'term.deleted', t.slug);
+  return json({ ok: true, note: t.section && t.hub_page_id ? 'The section was deleted. Its hub page still exists: unpublish or trash it on the Pages screen if you no longer need it.' : null });
 });
 
 /* ------------------------------------------------------------- Menus ---- */

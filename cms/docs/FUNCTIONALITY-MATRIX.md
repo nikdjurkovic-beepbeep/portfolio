@@ -1,6 +1,6 @@
 # CMS functionality matrix
 
-Updated 2026-11-22 · `main` · **deployed 2026-11-22**: Worker live on nikolaseo.com via the `CMS Worker` workflow (Cloudflare Workers Free), admin served by GitHub Pages. First administrator created with 2FA; 16 pages imported.
+Updated 2026-12-07 · branch `cms-sections` adds section hubs and page moves (**not deployed**) · `main` **deployed 2026-11-22**: Worker live on nikolaseo.com via the `CMS Worker` workflow (Cloudflare Workers Free), admin served by GitHub Pages. First administrator created with 2FA; 16 pages imported.
 
 Status key:
 - **Tested** = tested and verified locally: real Worker runtime (`wrangler dev` / workerd) with a local D1 database, a mock GitHub API, and a mock GitHub Pages origin that serves whatever was committed, plus headless Chrome for the UI.
@@ -17,6 +17,8 @@ Test suites:
 - `test/api3.test.mjs`: 9 (2FA)
 - `test/ui_smoke.py`: 36 browser checks
 - `test/ui_2fa.py`: 16 browser checks
+- `test/move.test.mjs`: 6 (link rewriter)
+- `test/sections.test.mjs`: 11 (rehearses the studies/tools migration; link integrity of every page after each move)
 - `scripts/verify-deploy.mjs`: 2,024 HTTP checks locally
 
 ## Priority 1 — Core CMS
@@ -58,7 +60,7 @@ Test suites:
 | Password-protected pages (HMAC cookie, rotates with password) | Tested | api #9 |
 | Duplicate | Tested | api #8 |
 | Delete: trash, restore, permanent delete | Tested | api #8 |
-| Slug / URL change (moves folder + assets, optional 301) | Tested | api #8 |
+| Slug / URL change (moves folder + assets, optional 301; rewrites links to it on every page, updates hubs) | Tested | api #8, sections #9 |
 | Parent/child pages and hierarchy | Implemented | parent saved with draft; feeds breadcrumbs |
 | Conflict detection: version check + GitHub sha check | Tested | api #5 |
 | Edit locks with takeover | Implemented | heartbeat every 60 s |
@@ -92,6 +94,11 @@ Test suites:
 | Sitemap inclusion; auto-excludes noindex and canonicalised pages | Tested | api #6–7 |
 | Sitemap regeneration and preview | Implemented | Pages → Sitemap |
 | Categories and tags (as `article:section` / `article:tag`) | Tested | api2 #12 |
+| Sections (category hubs): category owns `/folder/`, hub page with auto card list + CollectionPage/ItemList schema | Tested | sections #2, #4, #8 |
+| Assign/remove pages to sections = URL move: one commit, site-wide link rewrite, 301s (page + folder files), no chains, sitemap, menu, optional breadcrumb schema, preview first | Tested | sections #3–#6, #11 |
+| Hub list kept current on publish/unpublish and when agents commit into a section folder | Tested | sections #8 |
+| Auto-sync ignores files at redirected URLs (agent re-committing a moved page) | Tested | sections #7 |
+| Commits use inline tree content: ~10 GitHub calls per publish or move regardless of page count | Tested | sections #4 (counted) |
 | Navigation: create, edit, delete, reorder, nest, labels, internal/external, new tab | Tested | api2 #11, ui |
 | Navigation preview on any page | Tested | api2 #11 |
 | Navigation publish to all pages (correct relative links, aria-current) | Tested | api2 #11 (unchanged menu = identical markup) |
@@ -149,6 +156,7 @@ Comments, e-commerce, plugin marketplace, multisite, feeds/archives: no current 
 
 - Media is stored in the public repository, so files used on private pages are publicly reachable by URL.
 - Pages that were public stay in public git history after being made private.
-- Parent/child changes don't move URLs (URLs only change through the slug control).
+- Parent/child changes don't move URLs (URLs change through the slug control or a section move).
+- A section's URL folder cannot be renamed (create a new section and move the pages).
 - The site header supports one dropdown level (same as the current design).
 - Private pages are visible to every signed-in account with `private.read` (all roles by default); there are no per-page access lists yet.

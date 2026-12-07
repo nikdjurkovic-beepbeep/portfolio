@@ -5,6 +5,7 @@ WordPress-style CMS for nikolaseo.com: a static admin app (`/admin/`) plus a Clo
 - **Audit and decisions:** [docs/AUDIT.md](docs/AUDIT.md)
 - **What works and how it was verified:** [docs/FUNCTIONALITY-MATRIX.md](docs/FUNCTIONALITY-MATRIX.md)
 - **Deploy runbook (owner approval required):** [docs/DEPLOY.md](docs/DEPLOY.md)
+- **Sections, page moves and the studies/tools go-live runbook:** [docs/SECTIONS.md](docs/SECTIONS.md)
 - **Using the CMS:** [../CMS-SETUP.md](../CMS-SETUP.md)
 
 ## Layout
@@ -16,11 +17,13 @@ admin/                     Static admin app (served by GitHub Pages)
   js/editor.js             page editor (TinyMCE) + publish/SEO/page panels
   js/redirects-view.js     redirect manager, CSV import wizard, backups
   js/media.js, menus.js    media library/picker, navigation manager
+  js/sections.js           sections (category hubs): move preview, bulk add/remove, editor picker
   js/shared/redirects.js   redirect engine shared by the Worker and the UI
   vendor/tinymce/          TinyMCE 8 (GPL-2.0-or-later, self-hosted)
 cms/worker/
   src/index.js             edge router (redirects, private pages, pass-through) + CMS API
-  src/html.js              page model: editable regions, SEO head, nav, sitemap, sanitizer
+  src/html.js              page model: editable regions, SEO head, nav, sitemap, sanitizer, hub pages
+  src/move.js              link rewriting for URL moves (string-level, byte-preserving)
   src/auth.js              PBKDF2 passwords, sessions, roles/capabilities, rate limits
   src/mfa.js               TOTP 2FA, encrypted secrets, recovery codes
   src/github.js            git-data API client (atomic multi-file commits, sha checks)
@@ -52,6 +55,7 @@ node --test --test-concurrency=1 test/api.test.mjs test/api2.test.mjs
 python3 test/ui_smoke.py                # headless Chrome (needs Playwright + Chrome)
 node --test test/api3.test.mjs          # 2FA end to end (turns enforcement on; run after the above)
 python3 test/ui_2fa.py                  # 2FA in the browser
+./test/restart.sh && node --test --test-concurrency=1 test/sections.test.mjs   # section moves (fresh env)
 ```
 
 Then open http://localhost:8787/admin/. The API tests create `admin@nikolaseo.com` / `correct horse battery staple`.

@@ -83,7 +83,7 @@ test('pages: sync imports every site page; cookies are not forwarded to origin',
   assert.equal(res.headers.get('x-got-cookie'), 'no');
   const m = await admin.req('POST', '/cms-api/menus/import-from-site', {});
   assert.equal(m.status, 200);
-  assert.equal(m.data.items.find(i => i.label === 'SEO Tools').children.length, 9);
+  assert.equal(m.data.items.find(i => i.label === 'SEO Tools').children.length, 10);
 });
 
 let myths;
