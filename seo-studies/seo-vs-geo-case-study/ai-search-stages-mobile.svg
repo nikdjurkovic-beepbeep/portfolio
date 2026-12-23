@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 978" width="600" height="978" role="img" aria-labelledby="t d">
-<title id="t">Five stages between a page and an AI citation</title>
-<desc id="d">Diagram of five stages between a page and an AI citation, with what SEO can influence at each. 1. Access: Crawlers fetch the page. Most AI crawlers read only the HTML. SEO can influence: Content and links in the HTML. Search crawlers allowed in robots.txt. 2. Query rewriting: The model turns one prompt into one or more searches. SEO can influence: Coverage of the related questions behind the topic. 3. Retrieval: Each search returns candidate pages. SEO can influence: Indexing. Titles, headings and passages that match the question. 4. Selection: Candidates are reordered and passages are chosen. SEO can influence: Complete, relevant passages on the page itself. 5. Answer and citation: The model writes the answer and cites some of its sources. SEO can influence: Statistics, quotations and named sources in the text.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 956" width="600" height="956" role="img" aria-labelledby="t d">
+<title id="t">From a page to an AI citation, and to a visit</title>
+<desc id="d">Diagram of the five steps from a page to an AI citation and a visit, with what SEO can influence at each. 1. Access: Crawlers reach the page. Most AI crawlers read only the HTML. SEO can influence: Content and links in the HTML. Search crawlers allowed in robots.txt. 2. Queries: The assistant turns one question into its own searches. SEO can influence: Coverage of the related questions. A brand the model already knows. 3. Results: Those searches return a list of pages. SEO can influence: Titles, headings and passages that match the question. 4. Answer and citation: The assistant writes the answer and cites some of the pages. SEO can influence: Statistics, quotations and named sources in the text. 5. Visit: Some users click a source. Most stop at the answer. SEO can influence: Little. This step needs its own measurement.</desc>
 <style>
 .bg{fill:#0e192a}
 .panel{fill:#111d30;stroke:#26374b;stroke-width:2}
@@ -32,47 +32,46 @@
 .num{fill:#0e192a;font:700 17px Arial,Helvetica,sans-serif}
 </style>
 <rect width="100%" height="100%" class="bg"/>
-<text x="24.0" y="44.0" class="title-m" text-anchor="start">Five stages between a page and an AI citation</text>
-<text x="24.0" y="72.0" class="sub-m" text-anchor="start">A page can drop out at any stage, so work on a later stage cannot rescue a</text>
-<text x="24.0" y="94.0" class="sub-m" text-anchor="start">page lost at an earlier one.</text>
-<rect x="24.0" y="130.0" width="552.0" height="142.0" rx="12" class="panel"/>
-<circle cx="59" cy="165" r="17" class="bar"/>
-<text x="59.0" y="171.0" class="num" text-anchor="middle">1</text>
-<text x="94.0" y="171.0" class="t" text-anchor="start">Access</text>
-<text x="94.0" y="197.0" class="m" text-anchor="start">Crawlers fetch the page. Most AI crawlers read only the HTML.</text>
-<text x="94.0" y="225.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
-<text x="94.0" y="248.0" class="mw" text-anchor="start">Content and links in the HTML. Search crawlers allowed in robots.txt.</text>
-<path d="M59 275 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
-<rect x="24.0" y="294.0" width="552.0" height="142.0" rx="12" class="panel"/>
-<circle cx="59" cy="329" r="17" class="bar"/>
-<text x="59.0" y="335.0" class="num" text-anchor="middle">2</text>
-<text x="94.0" y="335.0" class="t" text-anchor="start">Query rewriting</text>
-<text x="94.0" y="361.0" class="m" text-anchor="start">The model turns one prompt into one or more searches.</text>
-<text x="94.0" y="389.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
-<text x="94.0" y="412.0" class="mw" text-anchor="start">Coverage of the related questions behind the topic.</text>
-<path d="M59 439 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
-<rect x="24.0" y="458.0" width="552.0" height="142.0" rx="12" class="panel"/>
-<circle cx="59" cy="493" r="17" class="bar"/>
-<text x="59.0" y="499.0" class="num" text-anchor="middle">3</text>
-<text x="94.0" y="499.0" class="t" text-anchor="start">Retrieval</text>
-<text x="94.0" y="525.0" class="m" text-anchor="start">Each search returns candidate pages.</text>
-<text x="94.0" y="553.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
-<text x="94.0" y="576.0" class="mw" text-anchor="start">Indexing. Titles, headings and passages that match the question.</text>
-<path d="M59 603 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
-<rect x="24.0" y="622.0" width="552.0" height="142.0" rx="12" class="panel"/>
-<circle cx="59" cy="657" r="17" class="bar"/>
-<text x="59.0" y="663.0" class="num" text-anchor="middle">4</text>
-<text x="94.0" y="663.0" class="t" text-anchor="start">Selection</text>
-<text x="94.0" y="689.0" class="m" text-anchor="start">Candidates are reordered and passages are chosen.</text>
-<text x="94.0" y="717.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
-<text x="94.0" y="740.0" class="mw" text-anchor="start">Complete, relevant passages on the page itself.</text>
-<path d="M59 767 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
-<rect x="24.0" y="786.0" width="552.0" height="142.0" rx="12" class="panel"/>
-<circle cx="59" cy="821" r="17" class="bar"/>
-<text x="59.0" y="827.0" class="num" text-anchor="middle">5</text>
-<text x="94.0" y="827.0" class="t" text-anchor="start">Answer and citation</text>
-<text x="94.0" y="853.0" class="m" text-anchor="start">The model writes the answer and cites some of its sources.</text>
-<text x="94.0" y="881.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
-<text x="94.0" y="904.0" class="mw" text-anchor="start">Statistics, quotations and named sources in the text.</text>
-<text x="24.0" y="954.0" class="note" text-anchor="start">Simplified by the author. The order and the details vary by platform.</text>
+<text x="24.0" y="44.0" class="title-m" text-anchor="start">From a page to an AI citation, and to a visit</text>
+<text x="24.0" y="72.0" class="sub-m" text-anchor="start">A page lost at one step cannot be saved by work on a later one.</text>
+<rect x="24.0" y="108.0" width="552.0" height="142.0" rx="12" class="panel"/>
+<circle cx="59" cy="143" r="17" class="bar"/>
+<text x="59.0" y="149.0" class="num" text-anchor="middle">1</text>
+<text x="94.0" y="149.0" class="t" text-anchor="start">Access</text>
+<text x="94.0" y="175.0" class="m" text-anchor="start">Crawlers reach the page. Most AI crawlers read only the HTML.</text>
+<text x="94.0" y="203.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<text x="94.0" y="226.0" class="mw" text-anchor="start">Content and links in the HTML. Search crawlers allowed in robots.txt.</text>
+<path d="M59 253 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="24.0" y="272.0" width="552.0" height="142.0" rx="12" class="panel"/>
+<circle cx="59" cy="307" r="17" class="bar"/>
+<text x="59.0" y="313.0" class="num" text-anchor="middle">2</text>
+<text x="94.0" y="313.0" class="t" text-anchor="start">Queries</text>
+<text x="94.0" y="339.0" class="m" text-anchor="start">The assistant turns one question into its own searches.</text>
+<text x="94.0" y="367.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<text x="94.0" y="390.0" class="mw" text-anchor="start">Coverage of the related questions. A brand the model already knows.</text>
+<path d="M59 417 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="24.0" y="436.0" width="552.0" height="142.0" rx="12" class="panel"/>
+<circle cx="59" cy="471" r="17" class="bar"/>
+<text x="59.0" y="477.0" class="num" text-anchor="middle">3</text>
+<text x="94.0" y="477.0" class="t" text-anchor="start">Results</text>
+<text x="94.0" y="503.0" class="m" text-anchor="start">Those searches return a list of pages.</text>
+<text x="94.0" y="531.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<text x="94.0" y="554.0" class="mw" text-anchor="start">Titles, headings and passages that match the question.</text>
+<path d="M59 581 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="24.0" y="600.0" width="552.0" height="142.0" rx="12" class="panel"/>
+<circle cx="59" cy="635" r="17" class="bar"/>
+<text x="59.0" y="641.0" class="num" text-anchor="middle">4</text>
+<text x="94.0" y="641.0" class="t" text-anchor="start">Answer and citation</text>
+<text x="94.0" y="667.0" class="m" text-anchor="start">The assistant writes the answer and cites some of the pages.</text>
+<text x="94.0" y="695.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<text x="94.0" y="718.0" class="mw" text-anchor="start">Statistics, quotations and named sources in the text.</text>
+<path d="M59 745 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="24.0" y="764.0" width="552.0" height="142.0" rx="12" class="panel"/>
+<circle cx="59" cy="799" r="17" class="bar"/>
+<text x="59.0" y="805.0" class="num" text-anchor="middle">5</text>
+<text x="94.0" y="805.0" class="t" text-anchor="start">Visit</text>
+<text x="94.0" y="831.0" class="m" text-anchor="start">Some users click a source. Most stop at the answer.</text>
+<text x="94.0" y="859.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<text x="94.0" y="882.0" class="mw" text-anchor="start">Little. This step needs its own measurement.</text>
+<text x="24.0" y="932.0" class="note" text-anchor="start">Simplified by the author. The order and the details vary by platform.</text>
 </svg>
