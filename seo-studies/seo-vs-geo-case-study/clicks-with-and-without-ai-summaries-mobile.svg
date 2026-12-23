@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 746" width="600" height="746" role="img" aria-labelledby="t d">
+<title id="t">Fewer clicks when an AI summary appears</title>
+<desc id="d">Two-panel bar chart. Pew, March 2025: a traditional result was clicked in 8% of visits with an AI summary and 15% without. Seer Interactive: organic click-through rate with an AI Overview was 1.31% in December 2025 and 2.36% in February 2026; without one it was 3.16% and 3.82%.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+.num{fill:#0e192a;font:700 17px Arial,Helvetica,sans-serif}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="44.0" class="title-m" text-anchor="start">Fewer clicks when an AI summary appears</text>
+<text x="24.0" y="72.0" class="sub-m" text-anchor="start">Two studies with different samples and different measures. The bars are not</text>
+<text x="24.0" y="94.0" class="sub-m" text-anchor="start">comparable across panels.</text>
+<rect x="24.0" y="126.0" width="552.0" height="203.0" rx="12" class="panel"/>
+<text x="44.0" y="158.0" class="h" text-anchor="start">PEW · MARCH 2025</text>
+<text x="44.0" y="184.0" class="mw" text-anchor="start">Share of Google visits with a click on a traditional result.</text>
+<text x="44.0" y="217.0" class="ts" text-anchor="start">AI summary shown</text>
+<rect x="44.0" y="227.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="227.0" width="234.7" height="18.0" rx="4" class="bar"/>
+<text x="494.0" y="241.0" class="va" text-anchor="start">8%</text>
+<text x="44.0" y="279.0" class="ts" text-anchor="start">No AI summary</text>
+<rect x="44.0" y="289.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="289.0" width="440.0" height="18.0" rx="4" class="bar-g"/>
+<text x="494.0" y="303.0" class="vg" text-anchor="start">15%</text>
+<rect x="24.0" y="347.0" width="552.0" height="327.0" rx="12" class="panel"/>
+<text x="44.0" y="379.0" class="h" text-anchor="start">SEER · DECEMBER 2025 TO FEBRUARY 2026</text>
+<text x="44.0" y="405.0" class="mw" text-anchor="start">Organic click-through rate, by query group.</text>
+<text x="44.0" y="438.0" class="ts" text-anchor="start">AI Overview shown, Dec 2025</text>
+<rect x="44.0" y="448.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="448.0" width="150.9" height="18.0" rx="4" class="bar"/>
+<text x="494.0" y="462.0" class="va" text-anchor="start">1.31%</text>
+<text x="44.0" y="500.0" class="ts" text-anchor="start">AI Overview shown, Feb 2026</text>
+<rect x="44.0" y="510.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="510.0" width="271.8" height="18.0" rx="4" class="bar"/>
+<text x="494.0" y="524.0" class="va" text-anchor="start">2.36%</text>
+<text x="44.0" y="562.0" class="ts" text-anchor="start">No AI Overview, Dec 2025</text>
+<rect x="44.0" y="572.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="572.0" width="364.0" height="18.0" rx="4" class="bar-g"/>
+<text x="494.0" y="586.0" class="vg" text-anchor="start">3.16%</text>
+<text x="44.0" y="624.0" class="ts" text-anchor="start">No AI Overview, Feb 2026</text>
+<rect x="44.0" y="634.0" width="440.0" height="18.0" rx="4" class="bar-d"/>
+<rect x="44.0" y="634.0" width="440.0" height="18.0" rx="4" class="bar-g"/>
+<text x="494.0" y="648.0" class="vg" text-anchor="start">3.82%</text>
+<text x="24.0" y="704.0" class="note" text-anchor="start">Sources: Pew Research Center, 68,879 searches by 900 US adults; Seer Interactive, 53 brands</text>
+<text x="24.0" y="722.0" class="note" text-anchor="start">and 5.47 million queries. Both observational.</text>
+</svg>

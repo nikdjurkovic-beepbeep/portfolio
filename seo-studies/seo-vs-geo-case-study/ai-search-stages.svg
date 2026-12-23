@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720" role="img" aria-labelledby="t d">
+<title id="t">Five stages between a page and an AI citation</title>
+<desc id="d">Diagram of five stages between a page and an AI citation, with what SEO can influence at each. 1. Access: Crawlers fetch the page. Most AI crawlers read only the HTML. SEO can influence: Content and links in the HTML. Search crawlers allowed in robots.txt. 2. Query rewriting: The model turns one prompt into one or more searches. SEO can influence: Coverage of the related questions behind the topic. 3. Retrieval: Each search returns candidate pages. SEO can influence: Indexing. Titles, headings and passages that match the question. 4. Selection: Candidates are reordered and passages are chosen. SEO can influence: Complete, relevant passages on the page itself. 5. Answer and citation: The model writes the answer and cites some of its sources. SEO can influence: Statistics, quotations and named sources in the text.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+.num{fill:#0e192a;font:700 17px Arial,Helvetica,sans-serif}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="40.0" y="50.0" class="title" text-anchor="start">Five stages between a page and an AI citation</text>
+<text x="40.0" y="82.0" class="sub" text-anchor="start">A page can drop out at any stage, so work on a later stage cannot rescue a page lost at an earlier one.</text>
+<text x="110.0" y="118.0" class="h" text-anchor="start">WHAT HAPPENS</text>
+<text x="560.0" y="118.0" class="h" text-anchor="start">WHAT SEO CAN INFLUENCE</text>
+<rect x="40.0" y="132.0" width="920.0" height="90.0" rx="12" class="panel"/>
+<circle cx="75" cy="167" r="17" class="bar"/>
+<text x="75.0" y="173.0" class="num" text-anchor="middle">1</text>
+<text x="110.0" y="173.0" class="t" text-anchor="start">Access</text>
+<text x="110.0" y="199.0" class="m" text-anchor="start">Crawlers fetch the page. Most AI crawlers read only the HTML.</text>
+<text x="560.0" y="173.0" class="mw" text-anchor="start">Content and links in the HTML. Search crawlers allowed</text>
+<text x="560.0" y="194.0" class="mw" text-anchor="start">in robots.txt.</text>
+<path d="M75 225 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="40.0" y="244.0" width="920.0" height="90.0" rx="12" class="panel"/>
+<circle cx="75" cy="279" r="17" class="bar"/>
+<text x="75.0" y="285.0" class="num" text-anchor="middle">2</text>
+<text x="110.0" y="285.0" class="t" text-anchor="start">Query rewriting</text>
+<text x="110.0" y="311.0" class="m" text-anchor="start">The model turns one prompt into one or more searches.</text>
+<text x="560.0" y="285.0" class="mw" text-anchor="start">Coverage of the related questions behind the topic.</text>
+<path d="M75 337 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="40.0" y="356.0" width="920.0" height="90.0" rx="12" class="panel"/>
+<circle cx="75" cy="391" r="17" class="bar"/>
+<text x="75.0" y="397.0" class="num" text-anchor="middle">3</text>
+<text x="110.0" y="397.0" class="t" text-anchor="start">Retrieval</text>
+<text x="110.0" y="423.0" class="m" text-anchor="start">Each search returns candidate pages.</text>
+<text x="560.0" y="397.0" class="mw" text-anchor="start">Indexing. Titles, headings and passages that match the</text>
+<text x="560.0" y="418.0" class="mw" text-anchor="start">question.</text>
+<path d="M75 449 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="40.0" y="468.0" width="920.0" height="90.0" rx="12" class="panel"/>
+<circle cx="75" cy="503" r="17" class="bar"/>
+<text x="75.0" y="509.0" class="num" text-anchor="middle">4</text>
+<text x="110.0" y="509.0" class="t" text-anchor="start">Selection</text>
+<text x="110.0" y="535.0" class="m" text-anchor="start">Candidates are reordered and passages are chosen.</text>
+<text x="560.0" y="509.0" class="mw" text-anchor="start">Complete, relevant passages on the page itself.</text>
+<path d="M75 561 v12 m-5 -5 l5 6 5 -6" class="arrow-a"/>
+<rect x="40.0" y="580.0" width="920.0" height="90.0" rx="12" class="panel"/>
+<circle cx="75" cy="615" r="17" class="bar"/>
+<text x="75.0" y="621.0" class="num" text-anchor="middle">5</text>
+<text x="110.0" y="621.0" class="t" text-anchor="start">Answer and citation</text>
+<text x="110.0" y="647.0" class="m" text-anchor="start">The model writes the answer and cites some of its sources.</text>
+<text x="560.0" y="621.0" class="mw" text-anchor="start">Statistics, quotations and named sources in the text.</text>
+<text x="40.0" y="696.0" class="note" text-anchor="start">Simplified by the author. The order and the details vary by platform.</text>
+</svg>

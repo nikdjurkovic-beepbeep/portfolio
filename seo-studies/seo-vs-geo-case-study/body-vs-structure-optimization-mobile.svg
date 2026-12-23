@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" width="600" height="560" role="img" aria-labelledby="t d">
+<title id="t">Editing the body is not enough to get retrieved</title>
+<desc id="d">Diverging bar chart from the SAGEO Arena benchmark. Optimizing body text only: top-20 retrieval −9%, top-10 after reranking −16%, citation rate −6%. Optimizing title, meta description, headings and schema only: top-20 retrieval +22%, top-10 after reranking −17%, citation rate +2%.</desc>
+<style>
+.bg{fill:#0e192a}
+.panel{fill:#111d30;stroke:#26374b;stroke-width:2}
+.panel-a{fill:#111d30;stroke:#77e3c4;stroke-width:2.5}
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}
+.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}
+.sub-m{fill:#a9b8c9;font:500 16px Arial,Helvetica,sans-serif}
+.h{fill:#77e3c4;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}
+.ts{fill:#ecf2fa;font:700 16px Arial,Helvetica,sans-serif}
+.q{fill:#77e3c4;font:700 16px Arial,Helvetica,sans-serif}
+.m{fill:#a9b8c9;font:500 15px Arial,Helvetica,sans-serif}
+.mw{fill:#d0dbe8;font:500 15px Arial,Helvetica,sans-serif}
+.note{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.tick{fill:#a9b8c9;font:500 13px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 15px Arial,Helvetica,sans-serif}
+.vg{fill:#ecf2fa;font:700 15px Arial,Helvetica,sans-serif}
+.grid{stroke:#26374b;stroke-width:1}
+.base{stroke:#6f8196;stroke-width:1.5}
+.bar{fill:#77e3c4}
+.bar-g{fill:#6f8196}
+.bar-d{fill:#3a4b60}
+.arrow{stroke:#6f8196;stroke-width:2;fill:none}
+.arrow-a{stroke:#77e3c4;stroke-width:2;fill:none}
+.arrowhead{fill:#6f8196}
+.arrowhead-a{fill:#77e3c4}
+.chip{fill:#0e192a;stroke:#77e3c4;stroke-width:1.5}
+.num{fill:#0e192a;font:700 17px Arial,Helvetica,sans-serif}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="24.0" y="44.0" class="title-m" text-anchor="start">Editing the body is not enough to get</text>
+<text x="24.0" y="74.0" class="title-m" text-anchor="start">retrieved</text>
+<text x="24.0" y="102.0" class="sub-m" text-anchor="start">Change against the unedited page, averaged across the optimization</text>
+<text x="24.0" y="124.0" class="sub-m" text-anchor="start">methods tested.</text>
+<rect x="24.0" y="147.0" width="14.0" height="14.0" rx="3" class="bar-g"/>
+<text x="46.0" y="159.0" class="mw" text-anchor="start">Body text only</text>
+<rect x="184.0" y="147.0" width="14.0" height="14.0" rx="3" class="bar"/>
+<text x="206.0" y="159.0" class="mw" text-anchor="start">Title, description, headings and schema only</text>
+<text x="24.0" y="196.0" class="ts" text-anchor="start">Retrieval: page reaches the top 20</text>
+<rect x="194.7" y="208.0" width="82.4" height="24.0" rx="3" class="bar-g"/>
+<text x="186.7" y="225.0" class="vg" text-anchor="end">−9%</text>
+<rect x="277.1" y="238.0" width="201.4" height="24.0" rx="3" class="bar"/>
+<text x="486.5" y="255.0" class="va" text-anchor="start">+22%</text>
+<line x1="277.1" y1="206.0" x2="277.1" y2="264.0" class="base"/>
+<text x="24.0" y="300.0" class="ts" text-anchor="start">Reranking: page stays in the top 10</text>
+<rect x="130.6" y="312.0" width="146.5" height="24.0" rx="3" class="bar-g"/>
+<text x="122.6" y="329.0" class="vg" text-anchor="end">−16%</text>
+<rect x="121.5" y="342.0" width="155.6" height="24.0" rx="3" class="bar"/>
+<text x="113.5" y="359.0" class="va" text-anchor="end">−17%</text>
+<line x1="277.1" y1="310.0" x2="277.1" y2="368.0" class="base"/>
+<text x="24.0" y="404.0" class="ts" text-anchor="start">Citation rate</text>
+<rect x="222.2" y="416.0" width="54.9" height="24.0" rx="3" class="bar-g"/>
+<text x="214.2" y="433.0" class="vg" text-anchor="end">−6%</text>
+<rect x="277.1" y="446.0" width="18.3" height="24.0" rx="3" class="bar"/>
+<text x="303.4" y="463.0" class="va" text-anchor="start">+2%</text>
+<line x1="277.1" y1="414.0" x2="277.1" y2="472.0" class="base"/>
+<text x="24.0" y="500.0" class="note" text-anchor="start">171,003 documents and 2,700 queries in a simulated pipeline with a keyword retriever (BM25).</text>
+<text x="24.0" y="518.0" class="note" text-anchor="start">The four structural fields were not tested separately. Source: Kim et al., SAGEO Arena, 2026</text>
+<text x="24.0" y="536.0" class="note" text-anchor="start">(preprint).</text>
+</svg>
