@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 814" width="560" height="814" role="img" aria-labelledby="t d">
+<title id="t">Share of clicks with no query</title>
+<desc id="d">Bar chart of the share of clicks with no query. nikolaseo.com 100% (10 of 10 clicks). GSC Wizard study, median site by size: under 100,000 impressions a month 59.3%, 100,000 to 1 million 49.5%, 1 million to 10 million 39.7%, over 10 million 39.1%. Ahrefs, all clicks pooled, April 2025: 46.8%.</desc>
+<style>
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}.h{fill:#77e3c4;font:700 14px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}.note{fill:#a9b8c9;font:500 14px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 19px Arial,Helvetica,sans-serif}.vg{fill:#ecf2fa;font:700 19px Arial,Helvetica,sans-serif}
+.track{fill:#1b2a3f}.bar{fill:#77e3c4}.bar-g{fill:#6f8196}.bg{fill:#0e192a}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="28" y="48" class="title-m" text-anchor="start">Share of clicks with no query</text>
+<text x="28" y="82" class="sub" text-anchor="start">This site against two published studies</text>
+<text x="28" y="128" class="h" text-anchor="start">THIS SITE</text>
+<text x="28" y="162" class="t" text-anchor="start">nikolaseo.com</text>
+<text x="28" y="183" class="note" text-anchor="start">10 of 10 clicks, Nov 5 to Dec 25, 2026</text>
+<rect x="28" y="193" width="424" height="20" rx="4" class="track"/><rect x="28" y="193" width="424.0" height="20" rx="4" class="bar"/>
+<text x="466" y="208" class="va" text-anchor="start">100%</text>
+<text x="28" y="256" class="h" text-anchor="start">GSC WIZARD, 87 SITES, MEDIAN BY SIZE</text>
+<text x="28" y="290" class="t" text-anchor="start">Under 100,000 impressions</text>
+<text x="28" y="311" class="note" text-anchor="start">a month, 20 sites</text>
+<rect x="28" y="321" width="424" height="20" rx="4" class="track"/><rect x="28" y="321" width="251.4" height="20" rx="4" class="bar-g"/>
+<text x="466" y="336" class="vg" text-anchor="start">59.3%</text>
+<text x="28" y="376" class="t" text-anchor="start">100,000 to 1 million</text>
+<text x="28" y="397" class="note" text-anchor="start">a month, 23 sites</text>
+<rect x="28" y="407" width="424" height="20" rx="4" class="track"/><rect x="28" y="407" width="209.9" height="20" rx="4" class="bar-g"/>
+<text x="466" y="422" class="vg" text-anchor="start">49.5%</text>
+<text x="28" y="462" class="t" text-anchor="start">1 million to 10 million</text>
+<text x="28" y="483" class="note" text-anchor="start">a month, 33 sites</text>
+<rect x="28" y="493" width="424" height="20" rx="4" class="track"/><rect x="28" y="493" width="168.3" height="20" rx="4" class="bar-g"/>
+<text x="466" y="508" class="vg" text-anchor="start">39.7%</text>
+<text x="28" y="548" class="t" text-anchor="start">Over 10 million</text>
+<text x="28" y="569" class="note" text-anchor="start">a month, 11 sites</text>
+<rect x="28" y="579" width="424" height="20" rx="4" class="track"/><rect x="28" y="579" width="165.8" height="20" rx="4" class="bar-g"/>
+<text x="466" y="594" class="vg" text-anchor="start">39.1%</text>
+<text x="28" y="642" class="h" text-anchor="start">AHREFS, 887,534 PROPERTIES</text>
+<text x="28" y="676" class="t" text-anchor="start">All clicks pooled</text>
+<text x="28" y="697" class="note" text-anchor="start">22 billion clicks, April 2025</text>
+<rect x="28" y="707" width="424" height="20" rx="4" class="track"/><rect x="28" y="707" width="198.4" height="20" rx="4" class="bar-g"/>
+<text x="466" y="722" class="vg" text-anchor="start">46.8%</text>
+<text x="28" y="766" class="note" text-anchor="start">Methods and samples differ. Ten clicks is too few</text>
+<text x="28" y="786" class="note" text-anchor="start">for a stable percentage. Sources: [5][6].</text>
+</svg>

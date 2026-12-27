@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>How Much Search Console Hides on a Small Site | NikolaSEO</title>
+<link rel="canonical" href="https://nikolaseo.com/seo-studies/search-console-hidden-queries/">
+<link rel="stylesheet" href="../../site.css">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Search Console names no query for any of this site’s 10 clicks. What the report hides on a small site, how to measure the gap, and why Google hides it.">
+<meta name="author" content="Nikola Djurkovic">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NikolaSEO">
+<meta property="og:title" content="How Much Does Search Console Hide on a Small Site?">
+<meta property="og:description" content="Search Console names no query for any of this site’s 10 clicks. What the report hides on a small site, how to measure the gap, and why Google hides it.">
+<meta property="og:url" content="https://nikolaseo.com/seo-studies/search-console-hidden-queries/">
+<meta property="og:image" content="https://nikolaseo.com/seo-studies/search-console-hidden-queries/search-console-hidden-queries-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Much Does Search Console Hide on a Small Site? NikolaSEO, SEO Studies.">
+<meta property="article:published_time" content="2026-12-27">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Much Does Search Console Hide on a Small Site?", "description": "Search Console names no query for any of this site’s 10 clicks. What the report hides on a small site, how to measure the gap, and why Google hides it.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Nikola Djurkovic", "url": "https://nikolaseo.com/"}, "publisher": {"@type": "Person", "name": "Nikola Djurkovic", "url": "https://nikolaseo.com/"}, "mainEntityOfPage": "https://nikolaseo.com/seo-studies/search-console-hidden-queries/", "image": "https://nikolaseo.com/seo-studies/search-console-hidden-queries/search-console-hidden-queries-og.png", "inLanguage": "en"}</script>
+<style>
+:root{--bg:#0b1220;--panel:#111d30;--panel2:#0e192a;--line:#26374b;--text:#ecf2fa;--muted:#a9b8c9;--accent:#77e3c4;--max:1100px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:95px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{max-width:var(--max);margin:auto;padding:0 25px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1220ed;backdrop-filter:blur(15px);z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:75px;gap:18px}
+.logo{font-weight:800;letter-spacing:-.05em;font-size:22px}.logo span{color:var(--accent)}
+nav{display:flex;gap:25px;flex-wrap:wrap}nav a{font-size:14px;color:var(--muted)}nav a:hover,nav a.active{color:var(--accent)}
+main{padding-bottom:50px}
+.hero{padding:82px 0 55px;position:relative;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--accent);text-transform:uppercase;font-weight:750;letter-spacing:.17em;font-size:12px}
+h1{font-size:clamp(38px,6vw,66px);letter-spacing:-.06em;line-height:1.06;margin:18px 0 16px;max-width:920px}
+.lead{max-width:760px;color:var(--muted);font-size:clamp(17px,2vw,20px);margin:0}
+.meta{color:var(--accent);font-size:13px;margin-top:24px}
+.article-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;align-items:start;padding-top:46px}
+.toc{position:sticky;top:100px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 18px}
+.toc-label{font-size:11px;color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:.14em;margin:0 0 12px}
+.toc a{display:block;font-size:12px;line-height:1.45;padding:7px 0;color:var(--muted);border-bottom:1px solid #1e2d42}
+.toc a:last-child{border:0}.toc a:hover{color:var(--accent)}
+.article{min-width:0;max-width:760px}
+.article h2{font-size:clamp(25px,3.4vw,34px);letter-spacing:-.045em;line-height:1.2;margin:52px 0 18px;padding-top:5px}
+.article h2:first-child{margin-top:0}
+.article h3{font-size:20px;letter-spacing:-.02em;margin:34px 0 12px}
+.article p,.article li{color:#d0dbe8;font-size:16px;line-height:1.75}
+.article p{margin:0 0 20px}.article strong{color:#f4f8fc;font-weight:750}
+.article-list{padding-left:23px;margin:8px 0 24px}.article-list li{padding-left:4px;margin-bottom:9px}
+.figure{margin:30px 0 8px;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#111d30,#0e192a);text-align:center}
+.figure img{max-width:100%;height:auto;max-height:520px;object-fit:contain}
+.caption{font-size:12px!important;color:var(--muted)!important;line-height:1.5!important;margin:8px 0 26px!important}
+.article h2[id="key-takeaways"] + ul{padding:20px 24px 12px 42px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.article h2[id="sources"] ~ p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px;margin-top:40px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:800px){.article-layout{grid-template-columns:1fr;gap:22px}.toc{position:static}.toc nav{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.hero{padding:60px 0 40px}}
+@media(max-width:700px){.nav{align-items:flex-start;padding:18px 0;flex-direction:column}nav{gap:15px}.wrap{padding:0 20px}.article p,.article li{font-size:15px}}
+
+/* v3 mobile navigation and branded, expandable graphics */
+.mobile-toc{display:none}
+.figure{background:#111d30!important;border:1px solid #26374b!important;border-radius:14px!important;padding:0!important;overflow:hidden;position:relative}
+.figure img{display:block;width:100%;height:auto;max-height:none!important;object-fit:contain;cursor:zoom-in}
+.figure:after{content:"Tap to expand";display:block;text-align:right;padding:8px 13px;color:#77e3c4;font:11px Arial,sans-serif;letter-spacing:.04em}
+.mobile-toc{border:1px solid #26374b;border-radius:12px;background:#111d30;margin:0 0 24px;overflow:hidden}
+.mobile-toc summary{list-style:none;padding:15px 17px;color:#77e3c4;font:700 13px Arial,sans-serif;cursor:pointer;display:flex;justify-content:space-between}
+.mobile-toc summary::-webkit-details-marker{display:none}
+.mobile-toc summary span{color:#a9b8c9;font-weight:400}
+.mobile-toc summary:after{content:"+"}.mobile-toc[open] summary:after{content:"−"}
+.mobile-toc nav{padding:0 17px 12px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.mobile-toc nav a{font:12px/1.4 Arial,sans-serif;color:#a9b8c9;padding:9px 0;border-top:1px solid #26374b}
+.lightbox{display:none;position:fixed;inset:0;z-index:100;background:#020711ed;align-items:center;justify-content:center;padding:18px}
+.lightbox.open{display:flex}.lightbox-inner{width:min(1100px,100%);max-height:94vh;overflow:auto;background:#111d30;border:1px solid #26374b;border-radius:14px;padding:12px}
+.lightbox img{width:100%;height:auto;display:block}.lightbox button{float:right;background:#111d30;color:#77e3c4;border:1px solid #26374b;border-radius:8px;padding:8px 12px;cursor:pointer;margin-bottom:8px}
+@media(max-width:850px){.toc{display:none}.mobile-toc{display:block}.figure{margin:24px 0 10px!important}}
+@media(max-width:520px){.mobile-toc nav{grid-template-columns:1fr}.figure img{width:100%}}
+.article p a{color:var(--accent);text-decoration:underline;text-decoration-color:#77e3c466;text-underline-offset:3px}
+
+/* article additions: inline links, responsive figures, data table */
+.article p a,.article li a{color:var(--accent);text-decoration:underline;text-decoration-color:#77e3c466;text-underline-offset:3px}
+.article p a:hover{text-decoration-color:var(--accent)}
+.figure picture{display:block}
+.toc{max-height:calc(100vh - 120px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#26374b transparent}
+.data-table{margin:26px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.data-table:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.data-table table{width:100%;min-width:0;border-collapse:collapse}
+.data-table th{text-align:left;color:var(--accent);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;padding:15px 16px;border-bottom:1px solid var(--line)}
+.data-table td{padding:12px 16px;border-top:1px solid #1e2d42;color:#d0dbe8;font-size:14px;line-height:1.5;vertical-align:top}
+.data-table tbody tr:first-child td{border-top:0}
+.data-table td:first-child{color:#f4f8fc;font-weight:650}
+@media(max-width:640px){.data-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.data-table table,.data-table tbody,.data-table tr,.data-table td{display:block}
+.data-table tr{padding:13px 16px;border-top:1px solid #1e2d42}.data-table tbody tr:first-child{border-top:0}
+.data-table td{border:0;padding:2px 0}.data-table td[data-label]:not(:first-child):before{content:attr(data-label) ": ";color:var(--muted);font-weight:600}}
+</style>
+<script type="application/ld+json" data-cms-breadcrumbs>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nikolaseo.com/"},{"@type":"ListItem","position":2,"name":"SEO Studies","item":"https://nikolaseo.com/seo-studies/"},{"@type":"ListItem","position":3,"name":"What Search Console Hides","item":"https://nikolaseo.com/seo-studies/search-console-hidden-queries/"}]}</script>
+</head>
+<body>
+<header><div class="wrap nav"><a href="../../#top" class="logo" aria-label="Nikola Djurkovic home">ND<span>.</span></a>
+<nav aria-label="Main navigation"><a href="../../#about">About</a><details class="nav-dropdown" name="main-nav"><summary><a class="nav-parent" href="../../seo-tools/">SEO Tools</a></summary><div class="dropdown-panel"><a href="../../seo-tools/gsc-explorer/">GSC Explorer</a><a href="../../seo-tools/redirect-mapping-validator/">Redirect Mapping Validator</a><a href="../../seo-tools/http-status-checker/">HTTP Status Code Checker</a><a href="../../seo-tools/ai-crawler-access-checker/">AI Crawler Access Checker</a><a href="../../seo-tools/robots-txt-generator/">Robots.txt Generator</a><a href="../../seo-tools/seo-regex-tester/">SEO Regex Tester</a><a href="../../seo-tools/hreflang-validator/">Hreflang Validator</a><a href="../../seo-tools/xml-sitemap-analyzer/">XML Sitemap Analyzer</a><a href="../../seo-tools/schema-markup-generator/">Schema Markup Generator</a><a href="../../seo-tools/serp-preview/">SERP Snippet Preview</a></div></details><details class="nav-dropdown" name="main-nav"><summary class="active"><a class="nav-parent" href="../../seo-studies/">SEO Studies</a></summary><div class="dropdown-panel"><a href="../../seo-studies/seo-vs-geo-case-study/">SEO vs GEO Case Study</a><a href="../../seo-studies/seo-myths/">10 SEO Myths That Won’t Die</a><a href="../../seo-studies/crawl-budget/">Crawl Budget: When Does It Matter?</a><a href="../../seo-studies/schema-markup/">How Much Does Schema Markup Matter?</a><a href="../../seo-studies/javascript-seo/">JavaScript SEO: What Google Renders</a><a href="../../seo-studies/seo-migrations/">Where SEO Migrations Go Wrong</a><a href="../../seo-studies/crawlability-vs-indexability/">Crawlability vs. Indexability</a><a href="../../seo-studies/internal-linking/">Internal Linking at Scale</a><a href="../../seo-studies/hreflang/">Why Hreflang Implementations Fail</a><a href="../../seo-studies/canonical-tags/">Canonical Tag Mistakes</a><a href="../../seo-studies/query-fan-out/">How Query Fan-Out Works</a><a href="../../seo-studies/search-console-hidden-queries/" aria-current="page">What Search Console Hides</a></div></details><a href="../../#contact">Contact</a></nav></div></header>
+<main><div class="wrap">
+<section class="hero"><nav class="breadcrumb" aria-label="Breadcrumb" data-cms-crumbs><a href="../../">Home</a><span class="sep" aria-hidden="true"> / </span><a href="../../seo-studies/">SEO Studies</a><span class="sep" aria-hidden="true"> / </span><span aria-current="page">What Search Console Hides</span></nav><div class="eyebrow">SEO Studies · Search Console</div><h1>How Much Does Search Console Hide on a Small Site?</h1><p class="lead">This site has 10 clicks in Search Console and 253 listed queries. All 253 show zero clicks. The report names every search that brought nobody and none of the searches that brought someone.</p><div class="meta">Nikola Djurkovic &#160;·&#160; <time datetime="2026-12-27">December 27, 2026</time></div></section>
+<div class="article-layout"><aside class="toc"><div class="toc-label">In this article</div><nav aria-label="Table of contents"><a href="#key-takeaways">Key takeaways</a><a href="#ten-clicks-no-queries">Ten clicks, no queries</a><a href="#measuring-the-gap">Measuring the gap</a><a href="#the-hidden-part-is-the-better-part">The hidden part is the better part</a><a href="#what-the-visible-queries-are">What the visible queries are</a><a href="#how-this-site-compares">How this site compares</a><a href="#why-google-hides-queries">Why Google hides queries</a><a href="#what-can-be-recovered">What can be recovered</a><a href="#conclusion">Conclusion</a><a href="#sources">Sources</a></nav></aside><details class="mobile-toc"><summary>In this article <span>Jump to a section</span></summary><nav aria-label="Table of contents (mobile)"><a href="#key-takeaways">Key takeaways</a><a href="#ten-clicks-no-queries">Ten clicks, no queries</a><a href="#measuring-the-gap">Measuring the gap</a><a href="#the-hidden-part-is-the-better-part">The hidden part is the better part</a><a href="#what-the-visible-queries-are">What the visible queries are</a><a href="#how-this-site-compares">How this site compares</a><a href="#why-google-hides-queries">Why Google hides queries</a><a href="#what-can-be-recovered">What can be recovered</a><a href="#conclusion">Conclusion</a><a href="#sources">Sources</a></nav></details><article class="article"><h2 id="key-takeaways">Key takeaways</h2>
+<ul class="article-list"><li>Between November 5 and December 25, 2026, Search Console counted 10 clicks and 3,140 impressions for nikolaseo.com. It names no query for any of the clicks, or for 462 of the impressions (14.7%).</li><li>The hidden searches are the better ones. Their average position works out at about 46, against 83.9 for the listed queries. Almost half of mobile impressions are hidden, but only 6% of desktop impressions.</li><li>Small sites lose the most. In a study of 87 sites, the smallest could not tie 59% of their clicks to a query. The largest lost 39%.</li><li>Google hides a query when too few people search it anywhere on Google. How often it shows a given site does not matter. Privacy is a real reason, but the rule measures how rare a query is, not how sensitive.</li><li>The hidden text cannot be recovered. The size of the gap can, along with its pages, devices, countries and average position.</li></ul>
+<h2 id="ten-clicks-no-queries">Ten clicks, no queries</h2>
+<p>NikolaSEO.com is a small, new site. In the three-month view of the Performance report, the first impression is from November 5, 2026. By December 25 the site had 10 clicks and 3,140 impressions.</p>
+<p>The Queries tab lists 253 searches. The top one, “canonical issue”, has 275 impressions. It has no clicks, and neither do the other 252 (Figure 1).</p>
+<figure class="figure"><picture><source media="(max-width: 600px)" srcset="search-console-queries-zero-clicks-mobile.png"><img src="search-console-queries-zero-clicks.png" width="786" height="444" alt="Search Console screenshot of the top ten queries for nikolaseo.com, all with 0 clicks. Canonical issue, 275 impressions, position 89.0; canonical tag issues, 224, 93.0; javascript seo, 108, 86.7; canonical issues, 108, 87.1; seo javascript, 101, 90.6; status code checker, 93, 73.4; crawlability, 68, 80.4; canonicalization issues, 68, 90.8; seo migration problems, 61, 96.3; google hreflang, 48, 92.6." loading="lazy"></picture></figure>
+<p class="caption">Figure 1. The ten most-seen queries for nikolaseo.com. The other 243 rows also show zero clicks. Screenshot from the site’s Search Console, November 5 to December 25, 2026, with empty space cropped out.</p>
+<p>The clicks are real, and Search Console counts them in the total. It just does not say which searches they came from. Google documents this. Some queries, which it calls anonymized queries, “are always omitted from the tables”, but “they are included in chart totals, unless you filter by query”. [1]</p>
+<p>Studies of this gap usually look at large sites, or at averages across thousands of them. A site with ten clicks is a poor basis for statistics, but it shows the mechanism clearly. Nothing else is big enough to get in the way.</p>
+<h2 id="measuring-the-gap">Measuring the gap</h2>
+<p>Google’s rule contains its own test. Chart totals include anonymized queries until a query filter is applied. [2] So a filter that excludes nothing removes only the hidden part. I filtered for queries that do not contain “zzzqqq”, a string nobody searches for. Every listed query passes that filter. The totals still fell (Figure 2).</p>
+<figure class="figure"><picture><source media="(max-width: 600px)" srcset="search-console-totals-with-query-filter-mobile.png"><img src="search-console-totals-with-query-filter.png" width="1110" height="496" alt="Two Search Console screenshots of nikolaseo.com totals. Without a filter: 10 clicks, 3.14K impressions, 0.3% CTR, average position 78.3. With a filter for queries not containing zzzqqq: 0 clicks, 2.68K impressions, 0% CTR, average position 83.9, and a notice that chart totals and table results might be partial when filters are applied." loading="lazy"></picture></figure>
+<p class="caption">Figure 2. The same report before and after a filter that matches every listed query. The difference is the hidden traffic. Screenshots from the site’s Search Console, cropped.</p>
+<p>Ten clicks became zero, and 3,140 impressions became 2,678. The difference, 462 impressions and all ten clicks, belongs to searches Google will not name. The 253 rows in the table add up to exactly 2,678 impressions, so nothing else is missing.</p>
+<p>That rules out the usual suspect. Search Console also limits rows, to 1,000 in the interface and 50,000 a day per search type through the API, and Google says these limits “won’t affect the majority of properties”. [1] With 253 rows, this site is far below both. The whole gap is anonymization.</p>
+<h2 id="the-hidden-part-is-the-better-part">The hidden part is the better part</h2>
+<p>Subtraction gives more than the size of the gap. Average position is weighted by impressions, so the position of the hidden searches can be worked out from the two totals. It comes to about 46, compared with 83.9 for the listed queries (Table 1).</p>
+<div class="data-table" role="region" aria-label="Table 1. Listed and hidden searches compared" tabindex="0"><table><thead><tr><th>Metric</th><th>Listed queries</th><th>Hidden queries</th></tr></thead><tbody>
+<tr><td>Clicks</td><td data-label="Listed">0</td><td data-label="Hidden">10</td></tr>
+<tr><td>Impressions</td><td data-label="Listed">2,678</td><td data-label="Hidden">462</td></tr>
+<tr><td>CTR</td><td data-label="Listed">0%</td><td data-label="Hidden">2.2%</td></tr>
+<tr><td>Average position</td><td data-label="Listed">83.9</td><td data-label="Hidden">About 46</td></tr>
+<tr><td>Impressions on mobile</td><td data-label="Listed">12.8%</td><td data-label="Hidden">69.5%</td></tr>
+</tbody></table></div>
+<p class="caption">Table 1. Listed and hidden searches for nikolaseo.com, November 5 to December 25, 2026. Hidden values are the unfiltered totals minus the filtered totals. The position is approximate because Search Console rounds its averages.</p>
+<p>The device split is the sharpest difference. Search Console hides 48.3% of the site’s mobile impressions and 5.7% of its desktop impressions. Nine of the ten clicks came from phones.</p>
+<p>Countries split the same way. In the United States, the United Kingdom, Australia, Germany and Canada, 5.9% of impressions are hidden. In all other countries combined it is 48.1% (Figure 3). I am leaving out the countries behind the clicks. With numbers this small, a country and a date can point to one person, which is relevant later.</p>
+<figure class="figure"><picture><source media="(max-width: 600px)" srcset="hidden-share-by-device-and-country-mobile.svg"><img src="hidden-share-by-device-and-country.svg" width="1000" height="670" alt="Bar chart of the share of impressions with no query on nikolaseo.com. Mobile 48.3% (321 of 664), desktop 5.7% (137 of 2,393), tablet 4.8% (4 of 83). United States, United Kingdom, Australia, Germany and Canada together 5.9% (146 of 2,483), all other countries 48.1% (316 of 657). Homepage 100% (44 of 44), whole site 14.7% (462 of 3,140)." loading="lazy"></picture></figure>
+<p class="caption">Figure 3. Hidden impressions by device, country group and page. Author’s calculation from the site’s Search Console data.</p>
+<p>The homepage is the extreme case. It has seven of the ten clicks, 44 impressions and an average position of 5.7. It ranks better than any article on the site that has a real number of impressions. For its queries, Search Console shows “No data” (Figure 4).</p>
+<figure class="figure"><picture><img src="search-console-homepage-no-queries.png" width="724" height="311" alt="Search Console screenshot filtered to the homepage https://nikolaseo.com/. The totals show 7 clicks, 44 impressions, 15.9% CTR and average position 5.7. The Queries table below reads No data." loading="lazy"></picture></figure>
+<p class="caption">Figure 4. The homepage has 70% of the site’s clicks and not one listed query. Screenshots from the site’s Search Console, cropped and joined.</p>
+<p>I cannot prove what those searches were. The likely answer is my name. The homepage is about one person, it ranks near the top for something, and none of the 253 listed queries contains my first or last name. A name that few people search for is exactly what the rule hides.</p>
+<h2 id="what-the-visible-queries-are">What the visible queries are</h2>
+<p>The listed queries look like keyword research, but they say little about readers. Of the 2,678 listed impressions, 2,610 were from queries with an average position worse than 50. Only three queries averaged a place in the top 20, with one impression each. The canonical queries in Figure 1 come from <a href="../canonical-tags/">the canonical tags study</a>, which ranks around page nine for them.</p>
+<p>Few people scroll that far. Software does. When Google dropped support for 100 results per page in September 2025, an analysis of 319 properties found that 87.7% lost impressions, and the explanation offered was that rank trackers and scrapers had been generating them. [3] That study covers other sites and an earlier period, so it does not prove what happened here. But desktop searches at position 84, most of them from five large markets, fit the same pattern.</p>
+<p>The wording points the same way. Twelve listed queries end in the same phrase, “impact on seo and google rankings”, as in “domain migration history impact on seo and google rankings”. Together they have 161 impressions. People do not usually share a template.</p>
+<p>One listed query has a single impression: “we’re comparing crawlers that can render javascript at scale without burning through our rendering budget on a quarter-million dynamic product pages - what should a fintech team prioritize?” By Google’s rule, a listed query was issued by more than a few dozen users in two to three months. It is hard to believe that dozens of people typed that sentence. A prompt that a tool runs again and again is the more likely source. Suganthan Mohanadasan found such prompts in his own Search Console data and called them tracker probes: “Nobody searches the same sentence every day for two months, so these are software.” [4] How AI search adds machine-written searches is covered in <a href="../query-fan-out/">the query fan-out study</a>.</p>
+<p>If that reading is right, the rule has a perverse effect on a small site. A repeated machine query passes the threshold. A person with an unusual question does not.</p>
+<h2 id="how-this-site-compares">How this site compares</h2>
+<p>Losing every click is extreme, but losing most of them is normal for a small site. Jan-Willem Bobbink of GSC Wizard compared totals with query rows on 87 sites over 12 months. The median site could not tie 43% of its clicks and 39% of its impressions to a query. For sites with under 100,000 impressions a month, the figure was 59.3% of clicks. Above 10 million it was 39.1%. [5]</p>
+<p>Ahrefs found a similar level on a much larger sample. In April 2025, 46.77% of 22 billion clicks across 887,534 properties had no query. The most common share for a single site fell between 45% and 80%, and sites with low or high traffic lost more than those in the middle. [6] Its 2022 study found 46.08%, with a large spike of sites missing 95% to 100% of their click data. [7] This site belongs in that spike (Figure 5).</p>
+<figure class="figure"><picture><source media="(max-width: 600px)" srcset="hidden-clicks-benchmarks-mobile.svg"><img src="hidden-clicks-benchmarks.svg" width="1000" height="614" alt="Bar chart of the share of clicks with no query. nikolaseo.com: 100%, 10 of 10 clicks. GSC Wizard study, median site by monthly impressions: under 100,000, 59.3%; 100,000 to 1 million, 49.5%; 1 million to 10 million, 39.7%; over 10 million, 39.1%. Ahrefs, all clicks pooled, April 2025: 46.8%." loading="lazy"></picture></figure>
+<p class="caption">Figure 5. Share of clicks with no query. The studies use different methods and samples, and ten clicks is too few for a stable percentage. Sources: [5][6].</p>
+<p>Both studies have limits. Bobbink’s sites are the ones connected to his own tool. They needed at least 10,000 impressions and 200 clicks to qualify, so mine would have been excluded. Ahrefs sells a report that estimates hidden queries. Still, two separate samples put the typical loss between two fifths and a half of all clicks.</p>
+<p>Could ten out of ten be bad luck? If each click had a 59.3% chance of being hidden, all ten would be hidden about once in 190 tries. Clicks are not independent, because one person can click twice, so the real odds are better than that. But the likelier reading is that this site gets an unusual kind of click. Its articles rank too low for common searches to bring anyone. What remains is rare searches, and rare searches are what Google hides.</p>
+<p>Impressions go the other way. This site loses 14.7% of them, well under the 40.5% median for small sites in Bobbink’s study. [5] A low hidden share looks like good news. Here it only means that the visible side is full of impressions from page eight and beyond.</p>
+<h2 id="why-google-hides-queries">Why Google hides queries</h2>
+<h3 id="the-rule-counts-people">The rule counts people, not impressions</h3>
+<p>Google’s definition is short. Anonymized queries are those that “aren’t issued by more than a few dozen users over a two-to-three month period”. [1] The exact number is not published.</p>
+<p>The count covers everyone who uses Google, not the visitors of one site. My data shows it. Of the 253 listed queries, 83 have a single impression here. They are listed because enough other people searched them. The homepage has 44 impressions, more than all but 12 of the listed queries, and shows nothing.</p>
+<p>This is why site size matters even though the rule ignores it. A big brand gets clicks from its own name, which thousands of people search. A small site gets them from its owner’s name, long questions and local phrases. Bobbink found that even without brand searches, small sites hid 66% of clicks and the largest 45%. [5] Small sites live on rarer searches.</p>
+<h3 id="privacy-is-a-real-reason">Privacy is a real reason</h3>
+<p>Google says it hides these queries “to protect the privacy of the user making the query”. [1] The risk is not invented. On December 18, 2026, Google researchers published an evaluation of search data that EU rules require Google to share with rivals. They give the AOL search logs of 2006 as an example of anonymization that failed. They also show how little it takes to identify someone. Over one month, nearly 29.8% of clicks to external websites were unique within their country and day. Anyone holding a website’s logs could match such a click to its search. [8]</p>
+<p>A site owner holds exactly those logs. On a site with ten clicks, Search Console already gives the day, the country, the device and the page. The server log can add an IP address and a time. If the query were listed too, the owner could often tell who searched for what. On a site with a million clicks, the same row disappears in the crowd. The sites that lose the most data are also the ones where a query would reveal the most.</p>
+<p>Names are the clearest case. The researchers argue that even a higher bar is not enough: “the fact that a name is searched 50 times over 13 months hardly makes the individual famous.” [8] Google has an interest here, because it is arguing against a sharing obligation. The point about names holds anyway.</p>
+<h3 id="rarity-is-not-sensitivity">Rarity is not sensitivity</h3>
+<p>Privacy explains why a threshold exists. It does not show that this one is well placed. A count of users cannot tell a medical question from a question about XML sitemaps. Both are hidden if they are rare. Patrick Stox of Ahrefs wrote in 2022: “I don’t believe for a second that nearly half of the searches to all of these sites were private.” [7]</p>
+<p>Regulators have questioned the same kind of rule. For its first EU data-sharing program, Google released a query only if at least 30 signed-in users had searched the identical text in 13 months. According to PPC Land’s report on the European Commission’s decision, Google’s own estimate was that its thresholds removed 90% to 100% of unique queries and 30% to 40% of query volume. In July 2026 the Commission rejected that method. [9] Search Console’s rule is a separate one, but it has the same shape: most of the variety goes, and most of the volume stays.</p>
+<p>Google has also changed how it describes the practice. Until July 2022 its help page called the hidden queries “very rare”. After the first Ahrefs study it said “some queries”. Google’s John Mueller said that “nothing has changed in terms of functionality”. [10] The behavior was the same. The old description was wrong.</p>
+<p>So the evidence supports two things at once. Hiding rare queries protects people, most of all on small sites. The rule is also blunt, and Google does not publish the exact threshold or tell a site how much it removes.</p>
+<h2 id="what-can-be-recovered">What can be recovered</h2>
+<p>The text of the hidden queries is gone. The API leaves it out, just like the interface. [1] The bulk export to BigQuery marks the rows as anonymized but leaves the query empty. [11] Any tool that claims to show hidden queries is estimating them from another source.</p>
+<p>Everything around the text survives. Pages, countries, devices and dates include the hidden traffic as long as no query filter is on. For a small site that makes the Pages report more useful than the Queries report. Mine says that people come for the homepage, with one click each for a crawl budget article and two free tools. The query list suggests that the site is about canonical tags.</p>
+<p>The trap is the query filter. Any filter on queries, even one that excludes a single word, removes all hidden traffic from the totals. The usual way to separate brand from non-brand traffic is a filter that excludes the brand name. On this site that filter reports zero non-brand clicks. A filter that includes my name also reports zero. The two halves add up to nothing, and the site still has ten clicks.</p>
+<p>The row limit is a different problem with a different fix. Larger sites lose data to the 1,000-row table as well as to anonymization. In Bobbink’s study those rows held 43% of the median site’s clicks, while the full API data held 56%. [5] That part can be recovered. <a href="../../seo-tools/gsc-explorer/">GSC Explorer</a>, the free tool I built, pulls the API data day by day and stores it locally. It gets past the 1,000 rows. It does not bring back anonymized queries, and neither does anything else that reads Search Console. On a site with 253 queries it would find no query the interface leaves out.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>On this site Search Console hides 15% of impressions and 100% of clicks. The second number matters more. The report withholds every search that worked and lists 253 that did not.</p>
+<p>Ten clicks cannot stand for all small sites. The larger studies can, and they point the same way: the smaller the site, the more of its clicks have no query. The cause is a threshold that counts how many people search a phrase across Google. Small sites depend on phrases that few people search.</p>
+<p>The rule has a sound basis, since a rare query next to a date, a country and a page can identify a person. It is also blunt enough to hide harmless questions and let repeated machine prompts through. For a small site, the query report is therefore a list of where it appears, not of why people visit. The totals and the page report are the parts to trust.</p>
+<h2 id="sources">Sources</h2>
+<p>[1] Waisberg, D. (2022). A Deep Dive into Search Console Performance Data Filtering and Limits. Google Search Central Blog, October 19, 2022. https://developers.google.com/search/blog/2022/10/performance-data-deep-dive</p>
+<p>[2] Google Search Console Help. Performance Report (Search Results): Dimensions and Data Groupings. No date shown; accessed December 27, 2026. https://support.google.com/webmasters/answer/17011259</p>
+<p>[3] Goodwin, D. (2025). Report on Tyler Gargula’s analysis of 319 Search Console properties after Google removed the num=100 parameter. Search Engine Land, September 18, 2025. https://searchengineland.com/google-num100-impact-data-462231</p>
+<p>[4] Mohanadasan, S. (2026). “Yes, Go On”: The AI Conversations Leaking Into Your Search Console. August 13, 2026; updated August 14, 2026. One site, 1,127 classified queries. https://suganthan.com/blog/ai-mode-queries-search-console/</p>
+<p>[5] Bobbink, J.-W. (2026). How Much Search Console Hides: Anonymised Queries on 87 Sites. GSC Wizard, November 25, 2026. Vendor study, October 2025 to September 2026; not a random sample. https://www.gscwizard.com/learn/research/anonymized-queries-in-search-console.html</p>
+<p>[6] Stox, P. (2026). Anonymized Queries Make Up Nearly Half of Google Search Console Traffic. Ahrefs, February 11, 2026. Vendor study, 22 billion clicks. https://ahrefs.com/blog/gsc-anonymized-queries/</p>
+<p>[7] Stox, P. (2022). Almost Half of GSC Clicks Go to Anonymous Queries. Ahrefs, June 24, 2022. Vendor study, 146,741 websites, one month of data. https://ahrefs.com/blog/gsc-hidden-terms-study/</p>
+<p>[8] Epasto, A. and Amin, K. (2026). Why Europe’s Search Data Sharing Mandate Puts Users’ Privacy at Risk. Google Research blog, December 18, 2026. https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/</p>
+<p>[9] PPC Land (2026). Google Loses Fight to Strip 90%+ of Unique Queries from EU Rivals’ Data. Reports on Commission Implementing Decision C(2026) 5091. https://ppc.land/google-loses-fight-to-strip-90-of-unique-queries-from-eu-rivals-data/</p>
+<p>[10] Schwartz, B. (2022). Google Search Console Anonymizes Tons of Queries. Search Engine Roundtable, July 12, 2022. https://www.seroundtable.com/google-search-console-anonymizes-tons-of-queries-33735.html</p>
+<p>[11] Google Search Console Help. Table Guidelines and Reference (bulk data export). No date shown; accessed December 27, 2026. https://support.google.com/webmasters/answer/12917991</p>
+<p>Site data: Search Console domain property nikolaseo.com, web search, November 5 to December 25, 2026, read on December 27, 2026.</p></article></div>
+</div></main>
+<footer><div class="wrap foot"><span>© 2026 Nikola Djurkovic</span><span>Belgrade, Serbia</span></div></footer>
+<div class="lightbox" id="figureLightbox" role="dialog" aria-modal="true" aria-label="Expanded article graphic"><div class="lightbox-inner"><button id="figureClose" type="button">Close ✕</button><img id="figureLarge" alt="Expanded article graphic"></div></div>
+<script>
+const lb=document.getElementById('figureLightbox'), large=document.getElementById('figureLarge');
+document.querySelectorAll('.figure img').forEach(im=>im.addEventListener('click',()=>{large.src=im.currentSrc||im.src;large.alt=im.alt;lb.classList.add('open');document.body.style.overflow='hidden';}));
+function closeFigure(){lb.classList.remove('open');document.body.style.overflow='';large.removeAttribute('src');}
+document.getElementById('figureClose').addEventListener('click',closeFigure);
+lb.addEventListener('click',e=>{if(e.target===lb)closeFigure();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFigure();});
+document.querySelectorAll('.mobile-toc nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.mobile-toc').removeAttribute('open')));
+</script><script src="../../nav.js"></script></body></html>
