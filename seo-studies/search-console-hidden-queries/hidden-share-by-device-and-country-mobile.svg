@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 956" width="560" height="956" role="img" aria-labelledby="t d">
+<title id="t">Where the hidden impressions are</title>
+<desc id="d">Bar chart of the share of impressions with no query on nikolaseo.com. Mobile 48.3% (321 of 664), desktop 5.7% (137 of 2,393), tablet 4.8% (4 of 83). US, UK, Australia, Germany and Canada together 5.9% (146 of 2,483), all other countries 48.1% (316 of 657). Homepage 100% (44 of 44), whole site 14.7% (462 of 3,140).</desc>
+<style>
+.title{fill:#ecf2fa;font:700 30px Arial,Helvetica,sans-serif}.title-m{fill:#ecf2fa;font:700 25px Arial,Helvetica,sans-serif}
+.sub{fill:#a9b8c9;font:500 17px Arial,Helvetica,sans-serif}.h{fill:#77e3c4;font:700 14px Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.t{fill:#ecf2fa;font:700 18px Arial,Helvetica,sans-serif}.note{fill:#a9b8c9;font:500 14px Arial,Helvetica,sans-serif}
+.va{fill:#77e3c4;font:700 19px Arial,Helvetica,sans-serif}.vg{fill:#ecf2fa;font:700 19px Arial,Helvetica,sans-serif}
+.track{fill:#1b2a3f}.bar{fill:#77e3c4}.bar-g{fill:#6f8196}.bg{fill:#0e192a}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="28" y="48" class="title-m" text-anchor="start">Where the hidden</text>
+<text x="28" y="80" class="title-m" text-anchor="start">impressions are</text>
+<text x="28" y="114" class="sub" text-anchor="start">Share of impressions with no query,</text>
+<text x="28" y="138" class="sub" text-anchor="start">nikolaseo.com, Nov 5 to Dec 25, 2026</text>
+<text x="28" y="184" class="h" text-anchor="start">DEVICE</text>
+<text x="28" y="218" class="t" text-anchor="start">Mobile</text>
+<text x="28" y="239" class="note" text-anchor="start">321 of 664 impressions</text>
+<rect x="28" y="249" width="424" height="20" rx="4" class="track"/><rect x="28" y="249" width="204.8" height="20" rx="4" class="bar"/>
+<text x="466" y="264" class="va" text-anchor="start">48.3%</text>
+<text x="28" y="304" class="t" text-anchor="start">Desktop</text>
+<text x="28" y="325" class="note" text-anchor="start">137 of 2,393 impressions</text>
+<rect x="28" y="335" width="424" height="20" rx="4" class="track"/><rect x="28" y="335" width="24.2" height="20" rx="4" class="bar-g"/>
+<text x="466" y="350" class="vg" text-anchor="start">5.7%</text>
+<text x="28" y="390" class="t" text-anchor="start">Tablet</text>
+<text x="28" y="411" class="note" text-anchor="start">4 of 83 impressions</text>
+<rect x="28" y="421" width="424" height="20" rx="4" class="track"/><rect x="28" y="421" width="20.4" height="20" rx="4" class="bar-g"/>
+<text x="466" y="436" class="vg" text-anchor="start">4.8%</text>
+<text x="28" y="484" class="h" text-anchor="start">COUNTRY</text>
+<text x="28" y="518" class="t" text-anchor="start">All other countries</text>
+<text x="28" y="539" class="note" text-anchor="start">316 of 657 impressions</text>
+<rect x="28" y="549" width="424" height="20" rx="4" class="track"/><rect x="28" y="549" width="203.9" height="20" rx="4" class="bar"/>
+<text x="466" y="564" class="va" text-anchor="start">48.1%</text>
+<text x="28" y="604" class="t" text-anchor="start">US, UK, Australia, Germany, Canada</text>
+<text x="28" y="625" class="note" text-anchor="start">146 of 2,483 impressions</text>
+<rect x="28" y="635" width="424" height="20" rx="4" class="track"/><rect x="28" y="635" width="25.0" height="20" rx="4" class="bar-g"/>
+<text x="466" y="650" class="vg" text-anchor="start">5.9%</text>
+<text x="28" y="698" class="h" text-anchor="start">PAGE</text>
+<text x="28" y="732" class="t" text-anchor="start">Homepage</text>
+<text x="28" y="753" class="note" text-anchor="start">44 of 44 impressions</text>
+<rect x="28" y="763" width="424" height="20" rx="4" class="track"/><rect x="28" y="763" width="424.0" height="20" rx="4" class="bar"/>
+<text x="466" y="778" class="va" text-anchor="start">100%</text>
+<text x="28" y="818" class="t" text-anchor="start">Whole site</text>
+<text x="28" y="839" class="note" text-anchor="start">462 of 3,140 impressions</text>
+<rect x="28" y="849" width="424" height="20" rx="4" class="track"/><rect x="28" y="849" width="62.3" height="20" rx="4" class="bar-g"/>
+<text x="466" y="864" class="vg" text-anchor="start">14.7%</text>
+<text x="28" y="908" class="note" text-anchor="start">Author’s calculation from Search Console: totals</text>
+<text x="28" y="928" class="note" text-anchor="start">without a filter minus totals with a query filter.</text>
+</svg>
